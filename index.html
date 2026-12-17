@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Phigros Rks 計算器 & B30 產圖器 (Ver. 4.0.2)</title>
+  <title>Phigros Rks 計算器 &amp; B30 / B27 突破表 (Ver. 4.0.2)</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -17,6 +17,7 @@
       --accent: #38bdf8;
       --accent-hover: #0ea5e9;
       --gold: #fbbf24;
+      --ok: #34d399;
       --danger: #f43f5e;
       --ez: #10b981;
       --hd: #3b82f6;
@@ -39,6 +40,56 @@
       padding: 8px;
     }
     .container { width: 100%; max-width: 100%; margin: 0; }
+
+    /* Top Page Navigation Tabs */
+    .page-nav {
+      display: flex;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      flex: 1;
+      min-width: 170px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+    .nav-tab:hover {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.1));
+      color: #fff;
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18) inset;
+    }
+    .nav-badge {
+      font-size: 0.72rem;
+      font-family: monospace;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(11, 17, 32, 0.65);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .page-view { display: none; }
+    .page-view.active { display: block; animation: slideDown 0.15s ease-out; }
 
     /* Header & RKS Summary */
     .header {
@@ -155,7 +206,7 @@
     .picker-trigger .arrow { font-size: 0.72rem; color: var(--muted); flex-shrink: 0; transition: transform 0.15s; }
     .picker-trigger.active .arrow { transform: rotate(180deg); color: var(--accent); }
 
-    input[type="number"], input[type="text"], input[type="url"] {
+    input[type="number"], input[type="text"], input[type="url"], select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
@@ -167,7 +218,7 @@
       min-height: 42px;
       transition: border-color 0.2s;
     }
-    input:focus { border-color: var(--accent); }
+    input:focus, select:focus { border-color: var(--accent); }
 
     .btn {
       background: var(--accent);
@@ -537,6 +588,320 @@
     .rating-val { font-size: 0.94rem; font-weight: 700; color: var(--accent); }
     .p3-card .rating-val { color: var(--gold); }
 
+    /* =========================================
+       Page 2: B27 Floor Breakthrough Calculator
+       ========================================= */
+    .floor-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 820px) { .floor-summary-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+    .stat-tile.highlight {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: linear-gradient(145deg, #1b2640, #23212c);
+    }
+    .stat-tile .st-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .stat-tile .st-val { font-size: 1.45rem; font-weight: 800; color: #fff; font-family: monospace; margin-top: 2px; }
+    .stat-tile.highlight .st-val { color: var(--gold); }
+    .stat-tile .st-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; font-family: monospace; }
+
+    .target-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .target-chip {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .target-chip:hover { color: var(--text); border-color: var(--accent); }
+    .target-chip.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .custom-target-inline {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 6px 12px;
+      margin-bottom: 12px;
+      max-width: 340px;
+    }
+    .custom-target-inline.show { display: flex; }
+    .custom-target-inline label { font-size: 0.8rem; color: var(--accent); white-space: nowrap; font-weight: 600; }
+    .custom-target-inline input { min-height: 34px; padding: 5px 8px; font-family: monospace; }
+
+    .guard-banner {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .guard-banner strong { color: var(--text); }
+
+    /* Single Constant -> ACC Calculator */
+    .calc-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .calc-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) { .calc-layout { grid-template-columns: 1fr; } }
+
+    .stepper-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .step-btn {
+      min-width: 52px;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--accent);
+      font-weight: 800;
+      font-family: monospace;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .step-btn:hover { border-color: var(--accent); background: #223052; }
+    .const-big-input {
+      text-align: center;
+      font-size: 1.3rem !important;
+      font-weight: 800 !important;
+      font-family: monospace;
+      color: #fff !important;
+      min-height: 44px !important;
+    }
+    .quick-consts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .quick-const-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-family: monospace;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-const-btn:hover { color: #fff; border-color: var(--accent); }
+
+    .calc-result-card {
+      background: linear-gradient(135deg, #0d162a 0%, #16233f 100%);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+    .calc-result-card.impossible {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: linear-gradient(135deg, #1b111c 0%, #1a1727 100%);
+    }
+    .calc-result-card.phi {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: linear-gradient(135deg, #1f1f2c 0%, #262119 100%);
+    }
+    .calc-res-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .calc-res-label { font-size: 0.82rem; color: var(--muted); }
+    .calc-res-acc { font-size: 2.15rem; font-weight: 800; font-family: monospace; color: var(--accent); line-height: 1.1; }
+    .calc-result-card.phi .calc-res-acc { color: var(--gold); }
+    .calc-result-card.impossible .calc-res-acc { color: var(--danger); font-size: 1.5rem; }
+    .calc-res-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      font-family: monospace;
+    }
+    .calc-res-meta b { color: var(--text); }
+    .calc-res-meta .gain { color: var(--ok); }
+
+    .match-songs-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .match-songs-title {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .match-songs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 720px) { .match-songs-grid { grid-template-columns: 1fr; } }
+    .mini-song-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mini-song-card.cleared { border-color: rgba(52, 211, 153, 0.45); }
+    .mini-song-left { min-width: 0; flex: 1; }
+    .mini-song-top { display: flex; align-items: center; gap: 6px; }
+    .mini-song-name { font-size: 0.86rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-song-sub { font-size: 0.74rem; color: var(--muted); font-family: monospace; margin-top: 2px; }
+    .mini-song-sub .ok-txt { color: var(--ok); font-weight: 700; }
+    .mini-song-sub .gap-txt { color: var(--accent); font-weight: 700; }
+    .btn-mini {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-mini:hover { background: var(--accent); color: #082f49; }
+
+    /* Table */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .table-controls-left { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .table-controls select { width: auto; min-width: 175px; min-height: 36px; padding: 5px 10px; font-size: 0.84rem; }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .floor-table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+    .floor-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.85rem;
+    }
+    .floor-table thead th {
+      position: sticky;
+      top: 0;
+      background: #0f172a;
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+      white-space: nowrap;
+    }
+    .floor-table tbody tr {
+      border-bottom: 1px solid rgba(42, 57, 92, 0.55);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .floor-table tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
+    .floor-table tbody tr.selected-row { background: rgba(56, 189, 248, 0.16); }
+    .floor-table tbody tr.row-impossible { opacity: 0.55; }
+    .floor-table td { padding: 8px 12px; vertical-align: middle; }
+    .mono { font-family: monospace; }
+    .acc-pill {
+      display: inline-block;
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .acc-pill.phi {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .acc-pill.easy {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--ok);
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .acc-pill.nope {
+      background: rgba(244, 63, 94, 0.12);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.35);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .hint-small { font-size: 0.78rem; color: var(--muted); }
+    .hint-small b { color: var(--text); }
+
     /* Top Toast Notification */
     .toast {
       position: fixed;
@@ -553,6 +918,7 @@
       pointer-events: none;
       transition: opacity 0.22s;
       z-index: 1100;
+      max-width: 92vw;
     }
     .toast.warn { border-color: var(--danger); color: #fecdd3; }
     .toast.show { opacity: 1; }
@@ -560,176 +926,338 @@
 </head>
 <body>
 <div class="container">
-  <!-- 頂部 RKS 總覽 -->
-  <div class="header">
-    <div class="title-area">
-      <h1>
-        <span>Phigros Rks 計算器</span>
-        <span style="font-size:0.8rem;color:var(--accent);font-weight:500;">Ver. 4.0.2</span>
-        <span class="cdn-pill" id="cdn-status-pill">線上曲繪庫連線中...</span>
-      </h1>
-      <p>公式：(P3 定數總和 + B27 單曲 Rating 總和) ÷ 30｜已啟用線上曲繪自動載入與雙重自動存檔</p>
-    </div>
-    <div class="header-right">
-      <div class="rks-box">
-        <div class="rks-main">
-          <div class="rks-label">Current Rks</div>
-          <div class="rks-value" id="total-rks">0.00</div>
-          <div class="rks-exact" id="exact-rks">0.0000</div>
+  <!-- 雙頁連動導覽列（支援 #b30 / #floor 網址錨點） -->
+  <nav class="page-nav" aria-label="功能頁面切換">
+    <button type="button" class="nav-tab active" id="nav-b30" data-page="b30">
+      <span>🎯 B30 計算器 &amp; 產圖</span>
+      <span class="nav-badge" id="nav-rks-badge">0.00</span>
+    </button>
+    <button type="button" class="nav-tab" id="nav-floor" data-page="floor">
+      <span>📊 B27 地板突破對照表</span>
+      <span class="nav-badge" id="nav-floor-badge">地板 0.0000</span>
+    </button>
+  </nav>
+
+  <!-- ==================== 頁面 1：B30 計算器 & 產圖 ==================== -->
+  <div class="page-view active" id="page-b30">
+    <!-- 頂部 RKS 總覽 -->
+    <div class="header">
+      <div class="title-area">
+        <h1>
+          <span>Phigros Rks 計算器</span>
+          <span style="font-size:0.8rem;color:var(--accent);font-weight:500;">Ver. 4.0.2</span>
+          <span class="cdn-pill" id="cdn-status-pill">線上曲繪庫連線中...</span>
+        </h1>
+        <p>公式：(P3 定數總和 + B27 單曲 Rating 總和) ÷ 30｜已與 B27 地板突破對照表即時連動</p>
+      </div>
+      <div class="header-right">
+        <div class="rks-box">
+          <div class="rks-main">
+            <div class="rks-label">Current Rks</div>
+            <div class="rks-value" id="total-rks">0.00</div>
+            <div class="rks-exact" id="exact-rks">0.0000</div>
+          </div>
+          <div class="rks-stats">
+            <span>P3 總和：<b id="p3-sum">0.00</b></span>
+            <span>已存曲數：<b id="total-count">0</b></span>
+            <span>B27 總和：<b id="b27-sum">0.00</b></span>
+            <span>B27 地板：<b id="b27-floor">0.0000</b></span>
+          </div>
         </div>
-        <div class="rks-stats">
-          <span>P3 總和：<b id="p3-sum">0.00</b></span>
-          <span>已存曲數：<b id="total-count">0</b></span>
-          <span>B27 總和：<b id="b27-sum">0.00</b></span>
-          <span>B27 地板：<b id="b27-floor">0.0000</b></span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 按鈕式四步驟輸入區 -->
-  <div class="input-panel">
-    <div class="input-grid">
-      <div class="field">
-        <label>1. 難度</label>
-        <button type="button" class="picker-trigger" id="btn-diff">
-          <span class="trigger-text" id="btn-diff-text">選擇難度</span>
-          <span class="arrow">▼</span>
-        </button>
-      </div>
-
-      <div class="field">
-        <label>2. 定數（個位）</label>
-        <button type="button" class="picker-trigger" id="btn-const" disabled>
-          <span class="trigger-text" id="btn-const-text">選擇定數</span>
-          <span class="arrow">▼</span>
-        </button>
-        <input type="number" id="custom-const" step="0.1" min="0.1" max="20" placeholder="輸入精準定數 (如 16.5)" style="display:none;" />
-      </div>
-
-      <div class="field song-field">
-        <label>3. 歌曲</label>
-        <button type="button" class="picker-trigger" id="btn-song" disabled>
-          <span class="trigger-text" id="btn-song-text">選擇歌曲</span>
-          <span class="arrow">▼</span>
-        </button>
-        <input type="text" id="custom-song" placeholder="輸入自訂歌曲名稱" style="display:none;" />
-      </div>
-
-      <div class="field">
-        <label for="acc-input">4. ACC (%)</label>
-        <input type="number" id="acc-input" step="0.01" min="0" max="100" placeholder="例如 99.50" />
-      </div>
-
-      <div class="field btn-field">
-        <button type="button" class="btn" id="confirm-btn">確認加入</button>
       </div>
     </div>
 
-    <!-- 按鈕正下方展開的選擇面板 -->
-    <div class="inline-drawer" id="inline-drawer">
-      <div class="drawer-header">
-        <h3 id="drawer-title">請選擇</h3>
-        <button type="button" class="drawer-close" id="drawer-close-btn">收合 ✕</button>
-      </div>
-      <div class="drawer-search" id="drawer-search-wrap" style="display:none;">
-        <input type="text" id="drawer-search-input" placeholder="輸入歌名關鍵字快速篩選..." />
-      </div>
-      <div class="drawer-body" id="drawer-body"></div>
-    </div>
-
-    <!-- 預覽列與工具列 -->
-    <div class="preview-bar">
-      <div class="preview-rating">
-        單曲 Rating 預覽：<strong id="live-rating">0.0000</strong>
-        <span id="live-phi-badge" class="phi-tag" style="display:none;">★ Phi (納入 P3 候選)</span>
-      </div>
-      <div class="toolbar">
-        <button type="button" class="btn-b30" id="open-b30-btn">🖼️ 生成 B30 圖片</button>
-        <input type="file" id="single-art-input" accept="image/*" style="display:none;" />
-        <button type="button" class="btn-ghost" id="export-btn">匯出 JSON</button>
-        <button type="button" class="btn-ghost" id="import-btn">匯入 JSON</button>
-        <input type="file" id="import-file" accept=".json" style="display:none;" />
-        <button type="button" class="btn-ghost danger" id="clear-all-btn">清空全部紀錄</button>
-      </div>
-    </div>
-
-    <!-- B30 圖片生成與預覽面板 -->
-    <div class="b30-panel" id="b30-panel">
-      <div class="drawer-header">
-        <h3 style="color:var(--gold);">B30 成績圖生成器（斜切深色版｜僅顯示名字與 RKS、含 OVER FLOW、無評級）</h3>
-        <button type="button" class="drawer-close" id="close-b30-btn">收合 ✕</button>
-      </div>
-
-      <div class="b30-controls">
+    <!-- 按鈕式四步驟輸入區 -->
+    <div class="input-panel">
+      <div class="input-grid">
         <div class="field">
-          <label for="player-name-input">玩家名稱（顯示在圖上）</label>
-          <input type="text" id="player-name-input" placeholder="Phigros Player" maxlength="24" />
+          <label>1. 難度</label>
+          <button type="button" class="picker-trigger" id="btn-diff">
+            <span class="trigger-text" id="btn-diff-text">選擇難度</span>
+            <span class="arrow">▼</span>
+          </button>
         </div>
-        <div class="field url-field">
-          <label for="art-url-template">線上曲繪來源（留空＝預設自動連線開源曲繪庫；也可自填 {id} 或 {song} 網址）</label>
-          <input type="url" id="art-url-template" placeholder="留空即自動使用內建 Phigros 開源曲繪 CDN" />
-        </div>
+
         <div class="field">
-          <button type="button" class="btn-b30" id="render-b30-btn" style="min-height:42px;width:100%;justify-content:center;">重新繪製 B30</button>
+          <label>2. 定數（個位）</label>
+          <button type="button" class="picker-trigger" id="btn-const" disabled>
+            <span class="trigger-text" id="btn-const-text">選擇定數</span>
+            <span class="arrow">▼</span>
+          </button>
+          <input type="number" id="custom-const" step="0.1" min="0.1" max="20" placeholder="輸入精準定數 (如 16.5)" style="display:none;" />
         </div>
+
+        <div class="field song-field">
+          <label>3. 歌曲</label>
+          <button type="button" class="picker-trigger" id="btn-song" disabled>
+            <span class="trigger-text" id="btn-song-text">選擇歌曲</span>
+            <span class="arrow">▼</span>
+          </button>
+          <input type="text" id="custom-song" placeholder="輸入自訂歌曲名稱" style="display:none;" />
+        </div>
+
         <div class="field">
-          <button type="button" class="btn" id="download-b30-btn" style="min-height:42px;">下載 PNG</button>
+          <label for="acc-input">4. ACC (%)</label>
+          <input type="number" id="acc-input" step="0.01" min="0" max="100" placeholder="例如 99.50" />
+        </div>
+
+        <div class="field btn-field">
+          <button type="button" class="btn" id="confirm-btn">確認加入</button>
         </div>
       </div>
 
-      <div class="b30-tip">
-        💡 <b>自動曲繪說明：</b>系統會自動透過開源 CDN（jsDelivr / GitHub Raw）比對並載入 P3、B27 與 OVER FLOW 曲繪；若遇到剛實裝的新曲缺圖，可直接點擊下方該曲卡片左側縮圖手動補傳覆蓋。若按「下載 PNG」沒反應，請直接對下方圖片按<b>右鍵 → 另存圖片</b>（iPad／手機長按儲存到照片）。
+      <!-- 按鈕正下方展開的選擇面板 -->
+      <div class="inline-drawer" id="inline-drawer">
+        <div class="drawer-header">
+          <h3 id="drawer-title">請選擇</h3>
+          <button type="button" class="drawer-close" id="drawer-close-btn">收合 ✕</button>
+        </div>
+        <div class="drawer-search" id="drawer-search-wrap" style="display:none;">
+          <input type="text" id="drawer-search-input" placeholder="輸入歌名關鍵字快速篩選..." />
+        </div>
+        <div class="drawer-body" id="drawer-body"></div>
       </div>
 
-      <div class="b30-preview-wrap">
-        <div id="b30-status" style="color:var(--accent);font-size:0.86rem;padding:12px;display:none;">正在從線上曲繪庫載入並繪製 B30 圖片...</div>
-        <img id="b30-preview-img" alt="Phigros B30 預覽圖" />
+      <!-- 預覽列與工具列 -->
+      <div class="preview-bar">
+        <div class="preview-rating">
+          單曲 Rating 預覽：<strong id="live-rating">0.0000</strong>
+          <span id="live-phi-badge" class="phi-tag" style="display:none;">★ Phi (納入 P3 候選)</span>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="btn-b30" id="open-b30-btn">🖼️ 生成 B30 圖片</button>
+          <button type="button" class="btn-ghost" id="goto-floor-btn">📊 查看 B27 突破表</button>
+          <input type="file" id="single-art-input" accept="image/*" style="display:none;" />
+          <button type="button" class="btn-ghost" id="export-btn">匯出 JSON</button>
+          <button type="button" class="btn-ghost" id="import-btn">匯入 JSON</button>
+          <input type="file" id="import-file" accept=".json" style="display:none;" />
+          <button type="button" class="btn-ghost danger" id="clear-all-btn">清空全部紀錄</button>
+        </div>
       </div>
-      <div class="b30-actions">
-        <span style="font-size:0.78rem;color:var(--muted);" id="b30-art-count">線上曲繪自動模式｜手動覆蓋曲繪：0 張</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-ghost" id="reload-cdn-btn">重新連線線上曲繪庫</button>
-          <button type="button" class="btn-ghost danger" id="clear-art-btn">清除手動覆蓋曲繪</button>
+
+      <!-- B30 圖片生成與預覽面板 -->
+      <div class="b30-panel" id="b30-panel">
+        <div class="drawer-header">
+          <h3 style="color:var(--gold);">B30 成績圖生成器（斜切深色版｜僅顯示名字與 RKS、含 OVER FLOW、無評級）</h3>
+          <button type="button" class="drawer-close" id="close-b30-btn">收合 ✕</button>
+        </div>
+
+        <div class="b30-controls">
+          <div class="field">
+            <label for="player-name-input">玩家名稱（顯示在圖上）</label>
+            <input type="text" id="player-name-input" placeholder="Phigros Player" maxlength="24" />
+          </div>
+          <div class="field url-field">
+            <label for="art-url-template">線上曲繪來源（留空＝預設自動連線開源曲繪庫；也可自填 {id} 或 {song} 網址）</label>
+            <input type="url" id="art-url-template" placeholder="留空即自動使用內建 Phigros 開源曲繪 CDN" />
+          </div>
+          <div class="field">
+            <button type="button" class="btn-b30" id="render-b30-btn" style="min-height:42px;width:100%;justify-content:center;">重新繪製 B30</button>
+          </div>
+          <div class="field">
+            <button type="button" class="btn" id="download-b30-btn" style="min-height:42px;">下載 PNG</button>
+          </div>
+        </div>
+
+        <div class="b30-tip">
+          💡 <b>自動曲繪說明：</b>系統會自動透過開源 CDN（jsDelivr / GitHub Raw）比對並載入 P3、B27 與 OVER FLOW 曲繪；若遇到剛實裝的新曲缺圖，可直接點擊下方該曲卡片左側縮圖手動補傳覆蓋。若按「下載 PNG」沒反應，請直接對下方圖片按<b>右鍵 → 另存圖片</b>（iPad／手機長按儲存到照片）。
+        </div>
+
+        <div class="b30-preview-wrap">
+          <div id="b30-status" style="color:var(--accent);font-size:0.86rem;padding:12px;display:none;">正在從線上曲繪庫載入並繪製 B30 圖片...</div>
+          <img id="b30-preview-img" alt="Phigros B30 預覽圖" />
+        </div>
+        <div class="b30-actions">
+          <span style="font-size:0.78rem;color:var(--muted);" id="b30-art-count">線上曲繪自動模式｜手動覆蓋曲繪：0 張</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-ghost" id="reload-cdn-btn">重新連線線上曲繪庫</button>
+            <button type="button" class="btn-ghost danger" id="clear-art-btn">清除手動覆蓋曲繪</button>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- P3 區域 (固定 3 格) -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <span>P3 區（最高定數 Phi 100%）</span>
+          <span class="badge-count badge-gold" id="p3-count-badge">0 / 3</span>
+        </div>
+        <span style="font-size:0.78rem;color:var(--muted);">需 ACC = 100% 才會填入 P3（無紀錄將於 B30 圖顯示「暫無分數」）</span>
+      </div>
+      <div class="cards-grid" id="p3-grid"></div>
+    </div>
+
+    <!-- B27 區域 (與 P3 合稱 B30 計分區，固定 27 格) -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <span>B27 區（與 P3 合稱 B30 計分區）</span>
+          <span class="badge-count" id="b27-count-badge">0 / 27</span>
+        </div>
+        <span style="font-size:0.78rem;color:var(--muted);">依單曲 Rating 由高到低排序，滿 27 首後自動進入 Overflow</span>
+      </div>
+      <div class="cards-grid" id="b27-grid"></div>
+    </div>
+
+    <!-- Overflow 溢出區 -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <span>Overflow 區（候補／溢出紀錄）</span>
+          <span class="badge-count" id="overflow-count-badge">0 首</span>
+        </div>
+        <span style="font-size:0.78rem;color:var(--muted);">不計入當前 Rks，刪除上方曲目時會自動遞補</span>
+      </div>
+      <div class="cards-grid" id="overflow-grid"></div>
+    </div>
   </div>
 
-  <!-- P3 區域 (固定 3 格) -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">
-        <span>P3 區（最高定數 Phi 100%）</span>
-        <span class="badge-count badge-gold" id="p3-count-badge">0 / 3</span>
+  <!-- ==================== 頁面 2：B27 地板突破對照表 ==================== -->
+  <div class="page-view" id="page-floor">
+    <div class="header">
+      <div class="title-area">
+        <h1>
+          <span>B27 地板突破對照表</span>
+          <span class="cdn-pill ok">與 B30 即時連動</span>
+        </h1>
+        <p>逆推公式：ACC = 55 + 45 × √(目標 Rating ÷ 定數)｜結果向上進位至 0.01% 確保實際達成目標</p>
       </div>
-      <span style="font-size:0.78rem;color:var(--muted);">需 ACC = 100% 才會填入 P3（無紀錄將於 B30 圖顯示「暫無分數」）</span>
+      <div class="header-right">
+        <button type="button" class="btn-ghost" id="back-b30-btn">← 返回 B30 編輯成績</button>
+      </div>
     </div>
-    <div class="cards-grid" id="p3-grid"></div>
-  </div>
 
-  <!-- B27 區域 (與 P3 合稱 B30 計分區，固定 27 格) -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">
-        <span>B27 區（與 P3 合稱 B30 計分區）</span>
-        <span class="badge-count" id="b27-count-badge">0 / 27</span>
+    <!-- 連動狀態卡片 -->
+    <div class="floor-summary-grid">
+      <div class="stat-tile highlight">
+        <div class="st-label" id="floor-target-label">目前目標基準（B27 地板）</div>
+        <div class="st-val" id="floor-target-val">0.0000</div>
+        <div class="st-sub" id="floor-target-sub">尚未滿 27 首</div>
       </div>
-      <span style="font-size:0.78rem;color:var(--muted);">依單曲 Rating 由高到低排序，滿 27 首後自動進入 Overflow</span>
+      <div class="stat-tile">
+        <div class="st-label">目前 RKS（精確值）</div>
+        <div class="st-val" id="floor-rks-val">0.0000</div>
+        <div class="st-sub" id="floor-rks-disp">顯示 0.00</div>
+      </div>
+      <div class="stat-tile">
+        <div class="st-label">B27 填滿進度</div>
+        <div class="st-val" id="floor-b27-count">0 / 27</div>
+        <div class="st-sub" id="floor-overflow-count">Overflow：0 首</div>
+      </div>
+      <div class="stat-tile">
+        <div class="st-label">距精確 +0.01 RKS 總和差</div>
+        <div class="st-val" id="floor-next-gap">0.3000</div>
+        <div class="st-sub" id="floor-next-sub">目標 0.0100</div>
+      </div>
     </div>
-    <div class="cards-grid" id="b27-grid"></div>
-  </div>
 
-  <!-- Overflow 溢出區 -->
-  <div class="section">
-    <div class="section-header">
-      <div class="section-title">
-        <span>Overflow 區（候補／溢出紀錄）</span>
-        <span class="badge-count" id="overflow-count-badge">0 首</span>
+    <!-- 目標基準切換列 -->
+    <div class="input-panel" style="padding:14px 16px;">
+      <div class="target-chips" id="target-chips">
+        <span style="font-size:0.8rem;color:var(--muted);font-weight:600;">目標基準：</span>
+        <button type="button" class="target-chip active" data-mode="b27_27">B27 地板 (#27)</button>
+        <button type="button" class="target-chip" data-mode="b27_20">進前 20 (#20)</button>
+        <button type="button" class="target-chip" data-mode="b27_10">進前 10 (#10)</button>
+        <button type="button" class="target-chip" data-mode="b27_1">挑戰 #1</button>
+        <button type="button" class="target-chip" data-mode="custom">自訂目標 Rating</button>
       </div>
-      <span style="font-size:0.78rem;color:var(--muted);">不計入當前 Rks，刪除上方曲目時會自動遞補</span>
+      <div class="custom-target-inline" id="floor-custom-wrap">
+        <label for="floor-custom-target">目標 Rating：</label>
+        <input type="number" id="floor-custom-target" step="0.01" min="0" max="20" placeholder="例如 15.50" />
+      </div>
+      <div class="guard-banner" id="floor-guard-wrap"></div>
     </div>
-    <div class="cards-grid" id="overflow-grid"></div>
+
+    <!-- 輸入定數 → 反推 ACC 計算機 -->
+    <div class="calc-panel">
+      <div class="drawer-header" style="margin-bottom:14px;">
+        <h3>輸入定數反推 ACC（即時計算＋同定數曲庫連動）</h3>
+      </div>
+
+      <div class="calc-layout">
+        <div>
+          <div class="field">
+            <label for="floor-const-input">輸入譜面定數（例如 16.3）</label>
+            <div class="stepper-row">
+              <button type="button" class="step-btn" id="floor-const-dec">-0.1</button>
+              <input type="number" class="const-big-input" id="floor-const-input" step="0.1" min="0.1" max="20" value="16.0" />
+              <button type="button" class="step-btn" id="floor-const-inc">+0.1</button>
+            </div>
+          </div>
+          <div class="quick-consts">
+            <button type="button" class="quick-const-btn" data-const="14.5">14.5</button>
+            <button type="button" class="quick-const-btn" data-const="15.0">15.0</button>
+            <button type="button" class="quick-const-btn" data-const="15.5">15.5</button>
+            <button type="button" class="quick-const-btn" data-const="16.0">16.0</button>
+            <button type="button" class="quick-const-btn" data-const="16.5">16.5</button>
+            <button type="button" class="quick-const-btn" data-const="17.0">17.0</button>
+            <button type="button" class="quick-const-btn" data-const="17.5">17.5</button>
+          </div>
+        </div>
+
+        <div class="calc-result-card" id="floor-calc-result"></div>
+      </div>
+
+      <div class="match-songs-wrap">
+        <div class="match-songs-title" id="floor-match-title">同定數曲庫連動</div>
+        <div class="match-songs-grid" id="floor-match-songs"></div>
+      </div>
+    </div>
+
+    <!-- 完整 B27 地板突破對照表 -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <span>定數 → 所需最低 ACC 對照表</span>
+          <span class="badge-count" id="floor-table-count">0 列</span>
+        </div>
+        <span style="font-size:0.78rem;color:var(--muted);">點擊任一列可將該定數帶入上方計算機並展開曲目</span>
+      </div>
+
+      <div class="table-controls">
+        <div class="table-controls-left">
+          <select id="floor-range-select" aria-label="定數範圍">
+            <option value="15-18">定數 15.0 ~ 18.0（推分常用）</option>
+            <option value="14-18" selected>定數 14.0 ~ 18.0</option>
+            <option value="12-18">定數 12.0 ~ 18.0</option>
+            <option value="7-18">定數 7.0 ~ 18.0（全範圍）</option>
+          </select>
+          <label class="check-label">
+            <input type="checkbox" id="floor-only-reachable" />
+            只顯示有機會突破的定數
+          </label>
+        </div>
+      </div>
+
+      <div class="floor-table-wrap">
+        <table class="floor-table">
+          <thead>
+            <tr>
+              <th>定數</th>
+              <th>所需最低 ACC</th>
+              <th>達成後 Rating</th>
+              <th>進 B27 預計 RKS 變化</th>
+              <th>曲庫 / 你的紀錄連動</th>
+            </tr>
+          </thead>
+          <tbody id="floor-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 準突破候補（從 B30 / Overflow 紀錄直接抓） -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <span>你的紀錄「準突破候補」</span>
+          <span class="badge-count" id="floor-cand-badge">0 首</span>
+        </div>
+        <span style="font-size:0.78rem;color:var(--muted);">從你目前低於目標的成績中，依 ACC 差距由小到大排序（可一鍵跳回 B30 更新）</span>
+      </div>
+      <div class="match-songs-grid" id="floor-candidates-wrap"></div>
+    </div>
   </div>
 </div>
 
@@ -1071,6 +1599,7 @@ const SONG_DB = [
   ["瓷岁", 2.0, 6.5, 7.0, null]
 ];
 
+const DIFF_ORDER = ["AT", "IN", "HD", "EZ"];
 const DIFF_INDEX = { EZ: 1, HD: 2, IN: 3, AT: 4 };
 const DIFF_COLORS = {
   EZ: "#10b981",
@@ -1079,26 +1608,26 @@ const DIFF_COLORS = {
   AT: "#a855f7",
   CUSTOM: "#64748b"
 };
+// 與原本完全相同的存檔 Key，覆蓋更新不會洗掉紀錄
 const STORAGE_KEY = "phigros_rks_records_v402";
 const ART_STORAGE_KEY = "phigros_rks_jackets_v1";
 const PREFS_STORAGE_KEY = "phigros_rks_prefs_v1";
 
-// 內建線上曲繪來源（Phigros 社群開源曲繪資源庫，支援 CORS）
 const REMOTE_INFO_URLS = [
   "https://cdn.jsdelivr.net/gh/7aGiven/Phigros_Resource@info/info.tsv",
   "https://raw.githubusercontent.com/7aGiven/Phigros_Resource/info/info.tsv"
 ];
 
 let records = [];
-let jacketMap = {}; // 手動覆蓋的本機曲繪 { [songName]: dataUrl }
+let jacketMap = {};
 let prefs = { playerName: "Phigros Player", artUrlTemplate: "" };
 
-// 線上曲繪索引快取
-let remoteEntries = []; // [{ id, name, composer, norm }]
+let remoteEntries = [];
 let remoteReady = false;
-const resolvedIdCache = new Map(); // songName -> songId | null
-const remoteImgCache = new Map();  // songName -> HTMLImageElement
+const resolvedIdCache = new Map();
+const remoteImgCache = new Map();
 
+let currentPage = "b30";
 let selectedDiff = "";
 let selectedIntConst = null;
 let selectedSongName = "";
@@ -1107,7 +1636,11 @@ let activeDrawer = null;
 let pendingSingleArtSong = null;
 let lastB30DataUrl = "";
 
-// 繁簡與全半形標準化，提高開源曲名比對命中率
+// B27 地板突破表狀態
+let floorTargetMode = "b27_27";
+let floorCustomTarget = 15.0;
+let floorConstInitialized = false;
+
 const TRAD_TO_SIMP = {
   "號":"号","車":"车","輛":"辆","雙":"双","間":"间","諜":"谍","遠":"远","東":"东",
   "風":"风","嶼":"屿","亂":"乱","萬":"万","華":"华","燈":"灯","愛":"爱","熒":"荧",
@@ -1205,7 +1738,6 @@ function getCandidateJacketUrls(songName) {
       { src: `https://cdn.jsdelivr.net/gh/7aGiven/Phigros_Resource@illustration/${encId}.png`, isRemote: true }
     ];
   }
-
   return [];
 }
 
@@ -1279,9 +1811,7 @@ async function idbSet(key, val) {
       tx.onerror = () => reject(tx.error);
     });
     return true;
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
 }
 
 async function idbGet(key) {
@@ -1293,9 +1823,7 @@ async function idbGet(key) {
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
-  } catch (e) {
-    return undefined;
-  }
+  } catch (e) { return undefined; }
 }
 
 function loadAllState() {
@@ -1346,8 +1874,8 @@ function loadAllState() {
       const dbPrefs = await idbGet(PREFS_STORAGE_KEY);
       if (dbPrefs && typeof dbPrefs === "object") {
         prefs = { ...prefs, ...dbPrefs };
-        if (typeof playerNameInput !== "undefined") playerNameInput.value = prefs.playerName || "Phigros Player";
-        if (typeof artUrlTemplateInput !== "undefined") artUrlTemplateInput.value = prefs.artUrlTemplate || "";
+        playerNameInput.value = prefs.playerName || "Phigros Player";
+        artUrlTemplateInput.value = prefs.artUrlTemplate || "";
       }
     }
     if (needRender) {
@@ -1376,11 +1904,8 @@ function saveJackets() {
   idbSet(ART_STORAGE_KEY, jacketMap);
   try {
     const str = JSON.stringify(jacketMap);
-    if (str.length < 1500000) {
-      localStorage.setItem(ART_STORAGE_KEY, str);
-    } else {
-      localStorage.removeItem(ART_STORAGE_KEY);
-    }
+    if (str.length < 1500000) localStorage.setItem(ART_STORAGE_KEY, str);
+    else localStorage.removeItem(ART_STORAGE_KEY);
   } catch (e) {}
   updateArtCountUI();
   return true;
@@ -1395,13 +1920,127 @@ window.addEventListener("pagehide", () => {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {}
 });
 
+// 跨分頁／Google Sites 雙頁同源即時同步
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEY) {
+    try {
+      const parsed = JSON.parse(e.newValue || "[]");
+      if (Array.isArray(parsed)) {
+        records = parsed;
+        renderAll();
+      }
+    } catch (err) {}
+  } else if (e.key === PREFS_STORAGE_KEY && e.newValue) {
+    try {
+      prefs = { ...prefs, ...JSON.parse(e.newValue) };
+      playerNameInput.value = prefs.playerName || "Phigros Player";
+      artUrlTemplateInput.value = prefs.artUrlTemplate || "";
+    } catch (err) {}
+  }
+});
+
+// ==================================================
+// 核心 RKS / 逆推 ACC 計算公式
+// ==================================================
 function calcSingleRating(constant, acc) {
   if (isNaN(constant) || isNaN(acc) || acc < 70) return 0;
   if (acc >= 100) return constant;
   return Math.pow((acc - 55) / 45, 2) * constant;
 }
 
-// DOM 參照
+function calcRequiredAcc(constant, targetRating) {
+  if (isNaN(constant) || constant <= 0) return { status: "invalid" };
+  if (isNaN(targetRating) || targetRating <= 1e-12) {
+    return {
+      status: "any",
+      minAcc: 70.00,
+      exactAcc: 70.00,
+      achievedRating: calcSingleRating(constant, 70.00),
+      isTie: false
+    };
+  }
+  if (targetRating > constant + 1e-12) {
+    return { status: "impossible" };
+  }
+  if (targetRating >= constant - 1e-12) {
+    return {
+      status: "phi",
+      minAcc: 100.00,
+      exactAcc: 100.00,
+      achievedRating: constant,
+      isTie: true
+    };
+  }
+  const exactAcc = 55 + 45 * Math.sqrt(targetRating / constant);
+  let minAcc = Math.ceil(exactAcc * 100 - 1e-9) / 100;
+  if (minAcc < 70) minAcc = 70.00;
+  if (minAcc > 100) minAcc = 100.00;
+  const achievedRating = calcSingleRating(constant, minAcc);
+  const isTie = Math.abs(achievedRating - targetRating) < 1e-6;
+  return {
+    status: minAcc >= 100 ? "phi" : "ok",
+    minAcc,
+    exactAcc,
+    achievedRating,
+    isTie
+  };
+}
+
+function computeB30FromList(list) {
+  const phiList = list
+    .filter(r => Math.abs(r.acc - 100) < 0.0001)
+    .sort((a, b) => b.constant - a.constant || b.updatedAt - a.updatedAt);
+  const p3 = phiList.slice(0, 3);
+
+  const sortedByRating = [...list].sort((a, b) =>
+    b.rating - a.rating || b.constant - a.constant || b.acc - a.acc
+  );
+  const b27 = sortedByRating.slice(0, 27);
+  const overflow = sortedByRating.slice(27);
+
+  const p3Sum = p3.reduce((sum, item) => sum + item.constant, 0);
+  const b27Sum = b27.reduce((sum, item) => sum + item.rating, 0);
+  const exactRks = (p3Sum + b27Sum) / 30;
+
+  return { p3, b27, overflow, p3Sum, b27Sum, exactRks };
+}
+
+function getB30Data() {
+  return computeB30FromList(records);
+}
+
+// 精確模擬「把某首譜面推到目標 ACC」後對總 RKS 的真實變化（含 P3 + B27）
+function simulateRksWithEntry(song, diff, constant, newAcc) {
+  const base = getB30Data();
+  const id = `${song}__${diff}`;
+  const cleanAcc = Math.round(newAcc * 100) / 100;
+  const newRating = calcSingleRating(constant, cleanAcc);
+  const sim = records.map(r => ({ ...r }));
+  const idx = sim.findIndex(r => r.id === id);
+  const newEntry = { id, song, diff, constant, acc: cleanAcc, rating: newRating, updatedAt: Date.now() };
+  if (idx !== -1) {
+    if (newRating >= sim[idx].rating - 1e-9) sim[idx] = newEntry;
+  } else {
+    sim.push(newEntry);
+  }
+  const after = computeB30FromList(sim);
+  return {
+    newExactRks: after.exactRks,
+    delta: Math.max(0, after.exactRks - base.exactRks),
+    rating: newRating,
+    inB27After: after.b27.some(r => r.id === id),
+    inP3After: after.p3.some(r => r.id === id)
+  };
+}
+
+// ==================================================
+// DOM 參照與分頁切換
+// ==================================================
+const navB30 = document.getElementById("nav-b30");
+const navFloor = document.getElementById("nav-floor");
+const pageB30 = document.getElementById("page-b30");
+const pageFloor = document.getElementById("page-floor");
+
 const btnDiff = document.getElementById("btn-diff");
 const btnDiffText = document.getElementById("btn-diff-text");
 const btnConst = document.getElementById("btn-const");
@@ -1429,12 +2068,49 @@ const b30PreviewImg = document.getElementById("b30-preview-img");
 const b30Status = document.getElementById("b30-status");
 const singleArtInput = document.getElementById("single-art-input");
 
+// Floor page DOM
+const floorConstInput = document.getElementById("floor-const-input");
+const floorCustomWrap = document.getElementById("floor-custom-wrap");
+const floorCustomTargetInput = document.getElementById("floor-custom-target");
+const floorRangeSelect = document.getElementById("floor-range-select");
+const floorOnlyReachable = document.getElementById("floor-only-reachable");
+
+function switchPage(page, updateHash = true) {
+  currentPage = page === "floor" ? "floor" : "b30";
+  navB30.classList.toggle("active", currentPage === "b30");
+  navFloor.classList.toggle("active", currentPage === "floor");
+  pageB30.classList.toggle("active", currentPage === "b30");
+  pageFloor.classList.toggle("active", currentPage === "floor");
+
+  if (currentPage === "floor") {
+    closeDrawer();
+    renderFloorPage();
+  }
+  if (updateHash) {
+    try {
+      const targetHash = currentPage === "floor" ? "#floor" : "#b30";
+      if (window.location.hash !== targetHash) window.location.hash = targetHash;
+    } catch (e) {}
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+navB30.addEventListener("click", () => switchPage("b30"));
+navFloor.addEventListener("click", () => switchPage("floor"));
+document.getElementById("goto-floor-btn").addEventListener("click", () => switchPage("floor"));
+document.getElementById("back-b30-btn").addEventListener("click", () => switchPage("b30"));
+window.addEventListener("hashchange", () => {
+  const h = (window.location.hash || "").toLowerCase();
+  if (h === "#floor") switchPage("floor", false);
+  else if (h === "#b30" || h === "") switchPage("b30", false);
+});
+
 function showToast(msg, isWarn = false) {
   const t = document.getElementById("toast");
   t.textContent = msg;
   t.className = `toast show ${isWarn ? "warn" : ""}`;
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove("show"), 2800);
+  t._timer = setTimeout(() => t.classList.remove("show"), 3000);
 }
 
 function updateArtCountUI() {
@@ -1444,7 +2120,7 @@ function updateArtCountUI() {
 }
 
 // --------------------------------------------------
-// 抽屜式難度 / 定數 / 歌曲選擇器
+// 抽屜式難度 / 定數 / 歌曲選擇器（Page 1）
 // --------------------------------------------------
 function updateTriggerStates() {
   btnDiff.classList.toggle("active", activeDrawer === "DIFF");
@@ -1478,1048 +2154,3 @@ function openDiffDrawer() {
       <button type="button" class="diff-choice-btn choice-CUSTOM" data-diff="CUSTOM"><span>自訂曲目</span><small>手動輸入</small></button>
     </div>
   `;
-  drawerBody.querySelectorAll(".diff-choice-btn").forEach(btn => {
-    btn.addEventListener("click", () => selectDifficulty(btn.dataset.diff));
-  });
-  drawer.classList.add("open");
-}
-btnDiff.addEventListener("click", openDiffDrawer);
-
-function selectDifficulty(diff) {
-  selectedDiff = diff;
-  selectedIntConst = null;
-  selectedSongName = "";
-  selectedExactConst = null;
-
-  if (diff === "CUSTOM") {
-    btnDiffText.innerHTML = `<span class="diff-pill diff-CUSTOM">自訂</span> 手動輸入`;
-    btnConst.style.display = "none";
-    btnSong.style.display = "none";
-    customConstInput.style.display = "block";
-    customSongInput.style.display = "block";
-    closeDrawer();
-    customConstInput.focus();
-  } else {
-    btnDiffText.innerHTML = `<span class="diff-pill diff-${diff}">${diff}</span> 難度`;
-    btnConst.style.display = "flex";
-    btnSong.style.display = "flex";
-    customConstInput.style.display = "none";
-    customSongInput.style.display = "none";
-    btnConst.disabled = false;
-    btnConstText.textContent = "點擊選擇定數 (個位)";
-    btnSong.disabled = true;
-    btnSongText.textContent = "請先選擇定數";
-    openConstDrawer(true);
-  }
-  updateLivePreview();
-}
-
-function openConstDrawer(forceOpen = false) {
-  if (!selectedDiff || selectedDiff === "CUSTOM") return;
-  if (!forceOpen && activeDrawer === "CONST") { closeDrawer(); return; }
-  activeDrawer = "CONST";
-  updateTriggerStates();
-
-  const idx = DIFF_INDEX[selectedDiff];
-  const groupCount = new Map();
-  SONG_DB.forEach(row => {
-    const exact = row[idx];
-    if (exact !== null && exact !== undefined) {
-      const intVal = Math.floor(exact);
-      groupCount.set(intVal, (groupCount.get(intVal) || 0) + 1);
-    }
-  });
-  const sortedInts = Array.from(groupCount.keys()).sort((a, b) => b - a);
-
-  drawerTitle.textContent = `2. 請選擇 ${selectedDiff} 難度的定數（個位）`;
-  drawerSearchWrap.style.display = "none";
-  drawerBody.innerHTML = `
-    <div class="const-options-grid">
-      ${sortedInts.map(intVal => `
-        <button type="button" class="const-choice-btn" data-int="${intVal}">
-          <span class="lv-num">${intVal}</span>
-          <span class="lv-sub">${intVal}.0~${intVal}.9 (${groupCount.get(intVal)}首)</span>
-        </button>
-      `).join("")}
-    </div>
-  `;
-  drawerBody.querySelectorAll(".const-choice-btn").forEach(btn => {
-    btn.addEventListener("click", () => selectIntConstant(parseInt(btn.dataset.int, 10)));
-  });
-  drawer.classList.add("open");
-}
-btnConst.addEventListener("click", () => openConstDrawer(false));
-
-function selectIntConstant(intVal) {
-  selectedIntConst = intVal;
-  selectedSongName = "";
-  selectedExactConst = null;
-  btnConstText.textContent = `定數 ${intVal} (${intVal}.0~${intVal}.9)`;
-  btnSong.disabled = false;
-  btnSongText.textContent = "點擊選擇歌曲";
-  updateLivePreview();
-  openSongDrawer(true);
-}
-
-function openSongDrawer(forceOpen = false) {
-  if (!selectedDiff || selectedIntConst === null) return;
-  if (!forceOpen && activeDrawer === "SONG") { closeDrawer(); return; }
-  activeDrawer = "SONG";
-  updateTriggerStates();
-
-  const idx = DIFF_INDEX[selectedDiff];
-  const matched = SONG_DB
-    .filter(row => row[idx] !== null && Math.floor(row[idx]) === selectedIntConst)
-    .map(row => ({ name: row[0], exact: row[idx] }))
-    .sort((a, b) => b.exact - a.exact);
-
-  drawerTitle.textContent = `3. 請選擇歌曲（${selectedDiff} 定數 ${selectedIntConst}.0~${selectedIntConst}.9）`;
-  drawerSearchWrap.style.display = "block";
-  drawerSearchInput.value = "";
-
-  function renderSongChoices(keyword = "") {
-    const kw = keyword.trim().toLowerCase();
-    const filtered = kw ? matched.filter(item => item.name.toLowerCase().includes(kw)) : matched;
-    if (filtered.length === 0) {
-      drawerBody.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;">找不到符合「${escapeHtml(keyword)}」的歌曲</div>`;
-      return;
-    }
-    drawerBody.innerHTML = `
-      <div class="song-options-list">
-        ${filtered.map(item => `
-          <button type="button" class="song-choice-btn" data-name="${escapeHtml(item.name)}" data-exact="${item.exact}">
-            <span class="song-choice-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
-            <span class="song-choice-const">${item.exact.toFixed(1)}</span>
-          </button>
-        `).join("")}
-      </div>
-    `;
-    drawerBody.querySelectorAll(".song-choice-btn").forEach(btn => {
-      btn.addEventListener("click", () => selectSong(btn.dataset.name, parseFloat(btn.dataset.exact)));
-    });
-  }
-
-  renderSongChoices();
-  drawerSearchInput.oninput = () => renderSongChoices(drawerSearchInput.value);
-  drawer.classList.add("open");
-}
-btnSong.addEventListener("click", () => openSongDrawer(false));
-
-function selectSong(name, exactConst) {
-  selectedSongName = name;
-  selectedExactConst = exactConst;
-  btnSongText.textContent = `${name} (${exactConst.toFixed(1)})`;
-  closeDrawer();
-  updateLivePreview();
-  accInput.focus();
-}
-
-// --------------------------------------------------
-// 成績計算與管理
-// --------------------------------------------------
-function getCurrentFormValues() {
-  if (selectedDiff === "CUSTOM") {
-    return {
-      diff: "CUSTOM",
-      constant: parseFloat(customConstInput.value),
-      song: customSongInput.value.trim(),
-      acc: parseFloat(accInput.value)
-    };
-  }
-  return {
-    diff: selectedDiff,
-    constant: selectedExactConst,
-    song: selectedSongName,
-    acc: parseFloat(accInput.value)
-  };
-}
-
-function updateLivePreview() {
-  const { constant, acc } = getCurrentFormValues();
-  if (constant !== null && !isNaN(constant) && !isNaN(acc) && acc >= 0 && acc <= 100) {
-    const r = calcSingleRating(constant, acc);
-    liveRatingEl.textContent = r.toFixed(4);
-    livePhiBadge.style.display = Math.abs(acc - 100) < 0.0001 ? "inline-block" : "none";
-  } else {
-    liveRatingEl.textContent = "0.0000";
-    livePhiBadge.style.display = "none";
-  }
-}
-
-accInput.addEventListener("input", updateLivePreview);
-customConstInput.addEventListener("input", updateLivePreview);
-accInput.addEventListener("keydown", (e) => { if (e.key === "Enter") confirmBtn.click(); });
-
-confirmBtn.addEventListener("click", () => {
-  const { diff, constant, song, acc } = getCurrentFormValues();
-  if (!diff) return showToast("請先點擊「1. 難度」選擇難度！", true);
-  if (constant === null || isNaN(constant) || constant <= 0) return showToast("請先完成「2. 定數」選擇！", true);
-  if (!song) return showToast("請先完成「3. 歌曲」選擇！", true);
-  if (isNaN(acc) || acc < 0 || acc > 100) return showToast("請輸入 0 ~ 100 之間的 ACC！", true);
-
-  const cleanAcc = Math.round(acc * 100) / 100;
-  const rating = calcSingleRating(constant, cleanAcc);
-  const id = `${song}__${diff}`;
-
-  const existingIdx = records.findIndex(r => r.id === id);
-  const entry = { id, song, diff, constant, acc: cleanAcc, rating, updatedAt: Date.now() };
-
-  if (existingIdx !== -1) {
-    records[existingIdx] = entry;
-    showToast(`已更新《${song}》[${diff}]：Rating ${rating.toFixed(4)}`);
-  } else {
-    records.push(entry);
-    showToast(`已新增《${song}》[${diff}]：Rating ${rating.toFixed(4)}`);
-  }
-
-  saveRecords();
-  renderAll();
-  accInput.value = "";
-  updateLivePreview();
-});
-
-function deleteRecord(id) {
-  const target = records.find(r => r.id === id);
-  records = records.filter(r => r.id !== id);
-  saveRecords();
-  renderAll();
-  if (target) showToast(`已移除《${target.song}》[${target.diff}]`);
-}
-
-function getB30Data() {
-  const phiList = records
-    .filter(r => Math.abs(r.acc - 100) < 0.0001)
-    .sort((a, b) => b.constant - a.constant || b.updatedAt - a.updatedAt);
-  const p3 = phiList.slice(0, 3);
-
-  const sortedByRating = [...records].sort((a, b) =>
-    b.rating - a.rating || b.constant - a.constant || b.acc - a.acc
-  );
-  const b27 = sortedByRating.slice(0, 27);
-  const overflow = sortedByRating.slice(27);
-
-  const p3Sum = p3.reduce((sum, item) => sum + item.constant, 0);
-  const b27Sum = b27.reduce((sum, item) => sum + item.rating, 0);
-  const exactRks = (p3Sum + b27Sum) / 30;
-
-  return { p3, b27, overflow, p3Sum, b27Sum, exactRks };
-}
-
-function renderAll() {
-  const { p3, b27, overflow, p3Sum, b27Sum, exactRks } = getB30Data();
-
-  document.getElementById("total-rks").textContent = exactRks.toFixed(2);
-  document.getElementById("exact-rks").textContent = exactRks.toFixed(4);
-  document.getElementById("p3-sum").textContent = p3Sum.toFixed(2);
-  document.getElementById("b27-sum").textContent = b27Sum.toFixed(2);
-  document.getElementById("total-count").textContent = records.length;
-  document.getElementById("b27-floor").textContent = b27.length > 0 ? b27[b27.length - 1].rating.toFixed(4) : "0.0000";
-
-  document.getElementById("p3-count-badge").textContent = `${p3.length} / 3`;
-  document.getElementById("b27-count-badge").textContent = `${b27.length} / 27`;
-  document.getElementById("overflow-count-badge").textContent = `${overflow.length} 首`;
-
-  const p3Grid = document.getElementById("p3-grid");
-  p3Grid.innerHTML = "";
-  for (let i = 0; i < 3; i++) p3Grid.appendChild(createCard(p3[i], `P${i + 1}`, true));
-
-  const b27Grid = document.getElementById("b27-grid");
-  b27Grid.innerHTML = "";
-  for (let i = 0; i < 27; i++) b27Grid.appendChild(createCard(b27[i], `#${i + 1}`, false));
-
-  const overflowGrid = document.getElementById("overflow-grid");
-  overflowGrid.innerHTML = "";
-  if (overflow.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "chart-card empty";
-    empty.style.gridColumn = "1 / -1";
-    empty.textContent = "目前無溢出曲目（當紀錄超過 27 首時，第 28 名起會自動顯示於此）";
-    overflowGrid.appendChild(empty);
-  } else {
-    overflow.forEach((item, idx) => overflowGrid.appendChild(createCard(item, `#${28 + idx}`, false)));
-  }
-
-  if (b30Panel.classList.contains("open")) {
-    generateB30Image(false);
-  }
-}
-
-function createCard(item, rankLabel, isP3) {
-  const card = document.createElement("div");
-  if (!item) {
-    card.className = "chart-card empty";
-    card.textContent = `${rankLabel} 暫無分數`;
-    return card;
-  }
-
-  const candidates = getCandidateJacketUrls(item.song);
-  const diffColor = DIFF_COLORS[item.diff] || "#64748b";
-  card.className = `chart-card ${isP3 ? "p3-card" : ""}`;
-
-  card.innerHTML = `
-    <div class="card-thumb" title="點擊為《${escapeHtml(item.song)}》自訂／覆蓋曲繪" style="background:linear-gradient(135deg, ${diffColor}44, #0f172a);">
-      <span>無曲繪<br>點此補傳</span>
-    </div>
-    <div class="card-content">
-      <div class="card-top">
-        <span class="rank-num">${rankLabel}</span>
-        <span class="diff-pill diff-${item.diff}">${item.diff}</span>
-        <span class="song-name" title="${escapeHtml(item.song)}">${escapeHtml(item.song)}</span>
-      </div>
-      <div class="card-bottom">
-        <span>定數 ${item.constant.toFixed(1)} ｜ ACC ${item.acc.toFixed(2)}%</span>
-        <span class="rating-val">${item.rating.toFixed(4)}</span>
-      </div>
-    </div>
-    <div class="card-btns">
-      <button type="button" class="icon-btn art-btn" title="手動上傳／覆蓋此曲曲繪">🖼️</button>
-      <button type="button" class="icon-btn del" title="清除此筆紀錄">✕</button>
-    </div>
-  `;
-
-  const thumbBox = card.querySelector(".card-thumb");
-  if (candidates.length > 0) {
-    const imgEl = document.createElement("img");
-    imgEl.alt = item.song;
-    let tryIdx = 0;
-    const tryNext = () => {
-      if (tryIdx >= candidates.length) {
-        thumbBox.innerHTML = `<span>無曲繪<br>點此補傳</span>`;
-        return;
-      }
-      const c = candidates[tryIdx++];
-      if (c.isRemote) imgEl.crossOrigin = "anonymous";
-      imgEl.src = c.src;
-    };
-    imgEl.onload = () => {
-      thumbBox.innerHTML = "";
-      thumbBox.appendChild(imgEl);
-      remoteImgCache.set(item.song, imgEl);
-    };
-    imgEl.onerror = tryNext;
-    tryNext();
-  }
-
-  const openArtPicker = () => {
-    pendingSingleArtSong = item.song;
-    singleArtInput.click();
-  };
-  thumbBox.addEventListener("click", openArtPicker);
-  card.querySelector(".art-btn").addEventListener("click", openArtPicker);
-  card.querySelector(".del").addEventListener("click", () => deleteRecord(item.id));
-  return card;
-}
-
-// 單曲手動補傳／覆蓋曲繪
-function compressImageFile(file, maxW = 480, maxH = 280, quality = 0.82) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = reject;
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = reject;
-      img.onload = () => {
-        const iw = img.naturalWidth || img.width;
-        const ih = img.naturalHeight || img.height;
-        const ratio = Math.min(maxW / iw, maxH / ih, 1);
-        const w = Math.max(1, Math.round(iw * ratio));
-        const h = Math.max(1, Math.round(ih * ratio));
-        const c = document.createElement("canvas");
-        c.width = w;
-        c.height = h;
-        c.getContext("2d").drawImage(img, 0, 0, w, h);
-        resolve(c.toDataURL("image/jpeg", quality));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-singleArtInput.addEventListener("change", async (e) => {
-  const file = e.target.files[0];
-  if (!file || !pendingSingleArtSong) return;
-  try {
-    const dataUrl = await compressImageFile(file);
-    jacketMap[pendingSingleArtSong] = dataUrl;
-    remoteImgCache.delete(pendingSingleArtSong);
-    if (saveJackets()) {
-      renderAll();
-      showToast(`已為《${pendingSingleArtSong}》套用手動曲繪！`);
-    }
-  } catch (err) {
-    showToast("無法讀取該圖片檔案。", true);
-  }
-  pendingSingleArtSong = null;
-  e.target.value = "";
-});
-
-// --------------------------------------------------
-// B30 高畫質斜切深色版繪製引擎 (HTML5 Canvas)
-// --------------------------------------------------
-function parallelogramPath(ctx, x, y, w, h, slant) {
-  ctx.beginPath();
-  ctx.moveTo(x + slant, y);
-  ctx.lineTo(x + w, y);
-  ctx.lineTo(x + w - slant, y + h);
-  ctx.lineTo(x, y + h);
-  ctx.closePath();
-}
-
-function drawImageCover(ctx, img, x, y, w, h) {
-  const iw = img.naturalWidth || img.width;
-  const ih = img.naturalHeight || img.height;
-  if (!iw || !ih) return;
-
-  const imgRatio = iw / ih;
-  const boxRatio = w / h;
-  let sx = 0, sy = 0, sw = iw, sh = ih;
-  if (imgRatio > boxRatio) {
-    sw = ih * boxRatio;
-    sx = (iw - sw) / 2;
-  } else {
-    sh = iw / boxRatio;
-    sy = (ih - sh) / 2;
-  }
-  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
-}
-
-function drawTruncatedText(ctx, text, x, y, maxWidth) {
-  if (ctx.measureText(text).width <= maxWidth) {
-    ctx.fillText(text, x, y);
-    return;
-  }
-  let truncated = text;
-  while (truncated.length > 0 && ctx.measureText(truncated + "…").width > maxWidth) {
-    truncated = truncated.slice(0, -1);
-  }
-  ctx.fillText(truncated + "…", x, y);
-}
-
-function loadSingleImage(src, isRemote, timeoutMs = 5500) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    if (isRemote) img.crossOrigin = "anonymous";
-    let done = false;
-    const finish = (res) => { if (!done) { done = true; resolve(res); } };
-    const timer = setTimeout(() => finish(null), timeoutMs);
-    img.onload = () => { clearTimeout(timer); finish(img); };
-    img.onerror = () => { clearTimeout(timer); finish(null); };
-    img.src = src;
-  });
-}
-
-async function loadBestJacketForSong(songName) {
-  if (jacketMap[songName]) {
-    return await loadSingleImage(jacketMap[songName], false, 3000);
-  }
-  const cached = remoteImgCache.get(songName);
-  if (cached && cached.complete && cached.naturalWidth > 0) {
-    return cached;
-  }
-  const candidates = getCandidateJacketUrls(songName);
-  for (const c of candidates) {
-    const img = await loadSingleImage(c.src, c.isRemote, 5500);
-    if (img) {
-      remoteImgCache.set(songName, img);
-      return img;
-    }
-  }
-  return null;
-}
-
-function drawDefaultCover(ctx, x, y, w, h, item) {
-  const color = DIFF_COLORS[item.diff] || "#38bdf8";
-  const grad = ctx.createLinearGradient(x, y, x + w, y + h);
-  grad.addColorStop(0, "#1e293b");
-  grad.addColorStop(1, color + "66");
-  ctx.fillStyle = grad;
-  ctx.fillRect(x, y, w, h);
-
-  ctx.save();
-  ctx.strokeStyle = "rgba(255,255,255,0.08)";
-  ctx.lineWidth = 10;
-  for (let i = -h; i < w + h; i += 28) {
-    ctx.beginPath();
-    ctx.moveTo(x + i, y);
-    ctx.lineTo(x + i - h * 0.5, y + h);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  const initial = (item.song.trim()[0] || "P").toUpperCase();
-  ctx.fillStyle = "rgba(255,255,255,0.24)";
-  ctx.font = "800 50px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(initial, x + w / 2, y + h / 2 - 2);
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-}
-
-function drawSlantedRankTag(ctx, x, y, slant, cardH, rankLabel, isP3) {
-  const tagH = 22;
-  const tagW = 48;
-  const tagSlant = tagH * (slant / cardH);
-  const tx = x + slant - 8;
-  const ty = y - 4;
-
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.45)";
-  ctx.shadowBlur = 6;
-  ctx.shadowOffsetY = 2;
-  parallelogramPath(ctx, tx, ty, tagW, tagH, tagSlant);
-  ctx.fillStyle = isP3 ? "#fbbf24" : "#f1f5f9";
-  ctx.fill();
-  ctx.restore();
-
-  const centerX = tx + tagSlant * 0.5 + (tagW - tagSlant) / 2;
-  ctx.save();
-  ctx.fillStyle = isP3 ? "#1c1917" : "#0f172a";
-  ctx.font = "800 13px monospace";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(rankLabel, centerX, ty + tagH / 2 + 0.5);
-  ctx.restore();
-}
-
-function drawB30SlantedCard(ctx, x, y, w, h, slant, item, rankLabel, isP3, loadedImg) {
-  ctx.save();
-
-  // 空位（暫無分數）
-  if (!item) {
-    parallelogramPath(ctx, x, y, w, h, slant);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
-    ctx.fill();
-    ctx.setLineDash([7, 6]);
-    ctx.strokeStyle = isP3 ? "rgba(251, 191, 36, 0.42)" : "rgba(100, 116, 139, 0.5)";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    ctx.fillStyle = isP3 ? "rgba(251, 191, 36, 0.65)" : "#64748b";
-    ctx.font = "700 19px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("暫無分數", x + w / 2, y + h / 2 + 1);
-    ctx.restore();
-
-    drawSlantedRankTag(ctx, x, y, slant, h, rankLabel, isP3);
-    return;
-  }
-
-  // 卡片底層陰影
-  ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.52)";
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetY = 4;
-  parallelogramPath(ctx, x, y, w, h, slant);
-  ctx.fillStyle = isP3 ? "#1e2438" : "#141e33";
-  ctx.fill();
-  ctx.restore();
-
-  const artW = 196;
-  const infoW = w - slant - artW;
-  const isPhi = Math.abs(item.acc - 100) < 0.0001;
-
-  // 裁切至整張平行四邊形卡片內
-  ctx.save();
-  parallelogramPath(ctx, x, y, w, h, slant);
-  ctx.clip();
-
-  // 右側資訊底圖（低透明度模糊氛圍曲繪）
-  ctx.fillStyle = isP3 ? "#1b2236" : "#111a2e";
-  ctx.fillRect(x, y, w, h);
-  if (loadedImg) {
-    ctx.save();
-    ctx.globalAlpha = 0.14;
-    drawImageCover(ctx, loadedImg, x + artW, y, infoW + slant, h);
-    ctx.restore();
-  }
-
-  // 左側斜切曲繪
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(x + slant, y);
-  ctx.lineTo(x + slant + artW, y);
-  ctx.lineTo(x + artW, y + h);
-  ctx.lineTo(x, y + h);
-  ctx.closePath();
-  ctx.clip();
-  if (loadedImg) {
-    drawImageCover(ctx, loadedImg, x, y, artW + slant, h);
-  } else {
-    drawDefaultCover(ctx, x, y, artW + slant, h, item);
-  }
-  ctx.restore();
-
-  // 曲繪與資訊欄之間的斜切亮線
-  ctx.strokeStyle = isP3 ? "rgba(251, 191, 36, 0.6)" : "rgba(226, 232, 240, 0.25)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(x + slant + artW, y);
-  ctx.lineTo(x + artW, y + h);
-  ctx.stroke();
-
-  // 沿斜邊對齊右側文字座標輔助函數
-  const infoLeftAt = (dy) => x + artW + slant * (1 - dy / h);
-  const infoCenterAt = (dy) => infoLeftAt(dy) + infoW / 2;
-
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  // 1. 曲名
-  const titleY = y + 22;
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "700 16px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-  drawTruncatedText(ctx, item.song, infoCenterAt(22), titleY, infoW - 22);
-
-  // 分隔線 1
-  ctx.strokeStyle = "rgba(241, 245, 249, 0.24)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(infoLeftAt(35) + 14, y + 35);
-  ctx.lineTo(infoLeftAt(35) + infoW - 14, y + 35);
-  ctx.stroke();
-
-  // 2. 主數值：ACC %（不顯示 V/S/A 等任何評級）
-  ctx.fillStyle = isPhi ? "#fbbf24" : "#ffffff";
-  ctx.font = "800 30px monospace";
-  ctx.fillText(`${item.acc.toFixed(2)}%`, infoCenterAt(61), y + 61);
-
-  // 分隔線 2
-  ctx.strokeStyle = "rgba(241, 245, 249, 0.16)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(infoLeftAt(82) + 20, y + 82);
-  ctx.lineTo(infoLeftAt(82) + infoW - 20, y + 82);
-  ctx.stroke();
-
-  // 3. 精確 4 位小數單曲 Rating
-  ctx.fillStyle = isP3 ? "#fbbf24" : "#38bdf8";
-  ctx.font = "700 14px monospace";
-  ctx.fillText(`Rating ${item.rating.toFixed(4)}`, infoCenterAt(95), y + 95);
-
-  ctx.restore();
-
-  // 外框描邊
-  parallelogramPath(ctx, x, y, w, h, slant);
-  ctx.strokeStyle = isP3 ? "rgba(251, 191, 36, 0.72)" : "rgba(148, 163, 184, 0.32)";
-  ctx.lineWidth = isP3 ? 2 : 1.2;
-  ctx.stroke();
-
-  ctx.restore();
-
-  // 左上角排名標籤
-  drawSlantedRankTag(ctx, x, y, slant, h, rankLabel, isP3);
-
-  // 左下角難度／定數／Rating 色塊
-  const badgeH = 38;
-  const badgeW = 92;
-  const badgeSlant = badgeH * (slant / h);
-  const bx = x - 6;
-  const by = y + h - badgeH + 3;
-  const diffColor = DIFF_COLORS[item.diff] || "#64748b";
-
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.48)";
-  ctx.shadowBlur = 7;
-  ctx.shadowOffsetY = 2;
-  parallelogramPath(ctx, bx, by, badgeW, badgeH, badgeSlant);
-  ctx.fillStyle = diffColor;
-  ctx.fill();
-  ctx.restore();
-
-  const bTextColor = item.diff === "EZ" ? "#022c22" : "#ffffff";
-  const bCenterAt = (dy) => bx + badgeSlant * (1 - dy / badgeH) + (badgeW - badgeSlant) / 2;
-
-  ctx.save();
-  ctx.fillStyle = bTextColor;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const diffLabel = `${item.diff} ${item.constant.toFixed(1)}`;
-  ctx.font = item.diff === "CUSTOM" ? "800 11px monospace" : "800 13px monospace";
-  ctx.fillText(diffLabel, bCenterAt(13), by + 13);
-  ctx.font = "800 13px monospace";
-  ctx.fillText(item.rating.toFixed(2), bCenterAt(27), by + 27);
-  ctx.restore();
-}
-
-function drawOverflowDivider(ctx, startX, endX, centerY) {
-  const label = "OVER FLOW";
-  ctx.save();
-  ctx.font = "italic 800 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  const tw = ctx.measureText(label).width;
-  const gap = 30;
-  const leftEnd = (startX + endX) / 2 - tw / 2 - gap;
-  const rightStart = (startX + endX) / 2 + tw / 2 + gap;
-
-  const lg = ctx.createLinearGradient(startX, centerY, leftEnd, centerY);
-  lg.addColorStop(0, "rgba(241, 245, 249, 0.1)");
-  lg.addColorStop(1, "rgba(241, 245, 249, 0.85)");
-  ctx.fillStyle = lg;
-  ctx.fillRect(startX, centerY - 2, leftEnd - startX, 4);
-
-  const rg = ctx.createLinearGradient(rightStart, centerY, endX, centerY);
-  rg.addColorStop(0, "rgba(241, 245, 249, 0.85)");
-  rg.addColorStop(1, "rgba(241, 245, 249, 0.1)");
-  ctx.fillStyle = rg;
-  ctx.fillRect(rightStart, centerY - 2, endX - rightStart, 4);
-
-  ctx.fillStyle = "#f1f5f9";
-  ctx.fillText(label, (startX + endX) / 2, centerY + 1);
-  ctx.restore();
-}
-
-async function generateB30Image(showFeedback = true) {
-  b30Status.style.display = "block";
-  b30Status.textContent = "正在從線上曲繪庫抓取曲繪並繪製 B30...";
-
-  if (!remoteReady && !(prefs.artUrlTemplate || "").trim()) {
-    await initRemoteJacketIndex(false);
-  }
-
-  const { p3, b27, overflow, exactRks } = getB30Data();
-  const MAX_OVERFLOW_CARDS = 60;
-  const overflowForImg = overflow.slice(0, MAX_OVERFLOW_CARDS);
-  const hiddenOverflowCount = Math.max(0, overflow.length - MAX_OVERFLOW_CARDS);
-
-  const neededSongs = Array.from(new Set([...p3, ...b27, ...overflowForImg].map(item => item.song)));
-
-  const loadedImages = {};
-  let finished = 0;
-  await Promise.all(neededSongs.map(async (song) => {
-    loadedImages[song] = await loadBestJacketForSong(song);
-    finished++;
-    b30Status.textContent = `正在載入線上曲繪 (${finished} / ${neededSongs.length})...`;
-  }));
-
-  // 網格幾何計算（平行四邊形等距排列）
-  const W = 1440;
-  const cardW = 446;
-  const cardH = 108;
-  const slant = 20;
-  const visualGap = 22;
-  const stepX = cardW - slant + visualGap; // 448
-  const gridTotalW = 2 * stepX + cardW;    // 1342
-  const startX = (W - gridTotalW) / 2;     // 49
-  const endX = startX + gridTotalW;
-  const gapY = 18;
-
-  const headerY = 30;
-  const headerH = 92;
-  const p3Y = headerY + headerH + 34;
-  const b27Y = p3Y + cardH + 24;
-  const b27Rows = 9;
-  const b27Bottom = b27Y + b27Rows * cardH + (b27Rows - 1) * gapY;
-
-  const overflowDividerCenterY = b27Bottom + 38;
-  const overflowY = overflowDividerCenterY + 34;
-  const overflowRows = overflowForImg.length === 0 ? 1 : Math.ceil(overflowForImg.length / 3);
-  const overflowBottom = overflowY + overflowRows * cardH + Math.max(0, overflowRows - 1) * gapY;
-  const extraNoteH = hiddenOverflowCount > 0 ? 36 : 0;
-  const H = overflowBottom + 40 + extraNoteH;
-
-  const canvas = document.getElementById("b30-canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext("2d");
-
-  // 維持原本的黑色背景與斜紋
-  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, "#070c18");
-  bgGrad.addColorStop(0.5, "#0d1629");
-  bgGrad.addColorStop(1, "#090e1c");
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.save();
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.04)";
-  ctx.lineWidth = 2;
-  for (let i = -H; i < W + H; i += 64) {
-    ctx.beginPath();
-    ctx.moveTo(i, 0);
-    ctx.lineTo(i - 260, H);
-    ctx.stroke();
-  }
-  ctx.restore();
-
-  // 頂部斜切橫幅：僅保留 RKS 與 玩家名稱
-  const headerSlant = 18;
-  const rksSegW = 250;
-  const nameSegW = 630;
-  const bannerTotalW = rksSegW + nameSegW - headerSlant;
-  const bannerX = (W - bannerTotalW) / 2;
-
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.5)";
-  ctx.shadowBlur = 16;
-  ctx.shadowOffsetY = 6;
-  parallelogramPath(ctx, bannerX, headerY, bannerTotalW, headerH, headerSlant);
-  ctx.fillStyle = "#111b30";
-  ctx.fill();
-  ctx.restore();
-
-  // 左半 RKS 深色斜切區
-  ctx.save();
-  parallelogramPath(ctx, bannerX, headerY, rksSegW, headerH, headerSlant);
-  const rksGrad = ctx.createLinearGradient(bannerX, headerY, bannerX + rksSegW, headerY + headerH);
-  rksGrad.addColorStop(0, "#1c2848");
-  rksGrad.addColorStop(1, "#0b1224");
-  ctx.fillStyle = rksGrad;
-  ctx.fill();
-  ctx.restore();
-
-  // 左側金色裝飾斜邊與中線
-  ctx.save();
-  ctx.strokeStyle = "#fbbf24";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(bannerX + headerSlant, headerY);
-  ctx.lineTo(bannerX, headerY + headerH);
-  ctx.stroke();
-
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(bannerX + rksSegW, headerY);
-  ctx.lineTo(bannerX + rksSegW - headerSlant, headerY + headerH);
-  ctx.stroke();
-  ctx.restore();
-
-  // 整條橫幅外框
-  parallelogramPath(ctx, bannerX, headerY, bannerTotalW, headerH, headerSlant);
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  // RKS 數值
-  const rksCenterX = bannerX + rksSegW / 2;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#fbbf24";
-  ctx.font = "800 13px monospace";
-  ctx.fillText("RKS", rksCenterX + 4, headerY + 25);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 40px monospace";
-  ctx.fillText(exactRks.toFixed(4), rksCenterX - 2, headerY + 62);
-
-  // 玩家名稱
-  const playerName = (prefs.playerName || "Phigros Player").trim() || "Phigros Player";
-  const nameAreaCenterX = bannerX + rksSegW - headerSlant / 2 + (nameSegW - headerSlant) / 2;
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "800 38px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-  drawTruncatedText(ctx, playerName, nameAreaCenterX, headerY + headerH / 2 + 1, nameSegW - 76);
-
-  // P3 區（第 1 排 3 張）
-  for (let i = 0; i < 3; i++) {
-    const cx = startX + i * stepX;
-    const item = p3[i];
-    drawB30SlantedCard(ctx, cx, p3Y, cardW, cardH, slant, item, `P${i + 1}`, true, item ? loadedImages[item.song] : null);
-  }
-
-  // B27 區（9 排 × 3 張）
-  for (let i = 0; i < 27; i++) {
-    const row = Math.floor(i / 3);
-    const col = i % 3;
-    const cx = startX + col * stepX;
-    const cy = b27Y + row * (cardH + gapY);
-    const item = b27[i];
-    drawB30SlantedCard(ctx, cx, cy, cardW, cardH, slant, item, `#${i + 1}`, false, item ? loadedImages[item.song] : null);
-  }
-
-  // OVER FLOW 分隔線
-  drawOverflowDivider(ctx, startX, endX, overflowDividerCenterY);
-
-  // OVER FLOW 卡片區
-  if (overflowForImg.length === 0) {
-    for (let i = 0; i < 3; i++) {
-      const cx = startX + i * stepX;
-      drawB30SlantedCard(ctx, cx, overflowY, cardW, cardH, slant, null, `#${28 + i}`, false, null);
-    }
-  } else {
-    for (let i = 0; i < overflowForImg.length; i++) {
-      const row = Math.floor(i / 3);
-      const col = i % 3;
-      const cx = startX + col * stepX;
-      const cy = overflowY + row * (cardH + gapY);
-      const item = overflowForImg[i];
-      drawB30SlantedCard(ctx, cx, cy, cardW, cardH, slant, item, `#${28 + i}`, false, loadedImages[item.song]);
-    }
-  }
-
-  if (hiddenOverflowCount > 0) {
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(`尚有 ${hiddenOverflowCount} 首溢出曲目未展開顯示`, W / 2, overflowBottom + 34);
-  }
-
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-
-  try {
-    lastB30DataUrl = canvas.toDataURL("image/png");
-    b30PreviewImg.src = lastB30DataUrl;
-    b30Status.style.display = "none";
-    const loadedCount = Object.values(loadedImages).filter(Boolean).length;
-    if (showFeedback) {
-      showToast(`B30 成績圖已生成！（成功載入 ${loadedCount}/${neededSongs.length} 首曲繪）`);
-    }
-  } catch (err) {
-    b30Status.textContent = "自訂圖床未開放 CORS 導致無法匯出圖片，請清空網址欄以切回預設開源曲繪庫。";
-    showToast("自訂圖床阻擋跨網域匯出 (CORS)，請留空改回預設曲繪庫。", true);
-  }
-}
-
-// B30 面板控制事件
-document.getElementById("open-b30-btn").addEventListener("click", () => {
-  closeDrawer();
-  b30Panel.classList.toggle("open");
-  if (b30Panel.classList.contains("open")) generateB30Image(true);
-});
-
-document.getElementById("close-b30-btn").addEventListener("click", () => {
-  b30Panel.classList.remove("open");
-});
-
-document.getElementById("render-b30-btn").addEventListener("click", () => {
-  prefs.playerName = playerNameInput.value;
-  prefs.artUrlTemplate = artUrlTemplateInput.value.trim();
-  savePrefs();
-  updateArtCountUI();
-  remoteImgCache.clear();
-  generateB30Image(true);
-});
-
-document.getElementById("reload-cdn-btn").addEventListener("click", () => {
-  remoteImgCache.clear();
-  initRemoteJacketIndex(true);
-});
-
-playerNameInput.addEventListener("change", () => {
-  prefs.playerName = playerNameInput.value;
-  savePrefs();
-});
-
-artUrlTemplateInput.addEventListener("change", () => {
-  prefs.artUrlTemplate = artUrlTemplateInput.value.trim();
-  savePrefs();
-  updateArtCountUI();
-  remoteImgCache.clear();
-  renderAll();
-});
-
-document.getElementById("download-b30-btn").addEventListener("click", () => {
-  if (!lastB30DataUrl) return showToast("請先生成 B30 圖片！", true);
-  const a = document.createElement("a");
-  a.href = lastB30DataUrl;
-  a.download = `Phigros_B30_${new Date().toISOString().slice(0, 10)}.png`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  showToast("已觸發下載（若無反應請直接右鍵／長按圖片另存）");
-});
-
-const clearArtBtn = document.getElementById("clear-art-btn");
-let clearArtTimer = null;
-clearArtBtn.addEventListener("click", () => {
-  if (Object.keys(jacketMap).length === 0) return;
-  if (!clearArtBtn.classList.contains("confirming")) {
-    clearArtBtn.classList.add("confirming");
-    clearArtBtn.textContent = "確定清除？(再按一次)";
-    clearArtTimer = setTimeout(() => {
-      clearArtBtn.classList.remove("confirming");
-      clearArtBtn.textContent = "清除手動覆蓋曲繪";
-    }, 3500);
-  } else {
-    clearTimeout(clearArtTimer);
-    clearArtBtn.classList.remove("confirming");
-    clearArtBtn.textContent = "清除手動覆蓋曲繪";
-    jacketMap = {};
-    remoteImgCache.clear();
-    saveJackets();
-    renderAll();
-    showToast("已清除手動覆蓋曲繪，恢復線上自動載入");
-  }
-});
-
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, m => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[m]));
-}
-
-// JSON 匯出 / 匯入 / 清空紀錄
-document.getElementById("export-btn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `phigros_rks_backup_${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-document.getElementById("import-btn").addEventListener("click", () => {
-  document.getElementById("import-file").click();
-});
-
-document.getElementById("import-file").addEventListener("change", (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      if (!Array.isArray(parsed)) throw new Error("格式錯誤");
-      records = parsed.map(item => ({
-        ...item,
-        rating: calcSingleRating(Number(item.constant), Number(item.acc))
-      }));
-      saveRecords();
-      renderAll();
-      showToast(`成功匯入 ${records.length} 筆紀錄！`);
-    } catch (err) {
-      showToast("JSON 檔案格式不正確，無法匯入。", true);
-    }
-    e.target.value = "";
-  };
-  reader.readAsText(file);
-});
-
-const clearAllBtn = document.getElementById("clear-all-btn");
-let clearConfirmTimer = null;
-clearAllBtn.addEventListener("click", () => {
-  if (records.length === 0) return;
-  if (!clearAllBtn.classList.contains("confirming")) {
-    clearAllBtn.classList.add("confirming");
-    clearAllBtn.textContent = "確定清空？(再按一次)";
-    clearConfirmTimer = setTimeout(() => {
-      clearAllBtn.classList.remove("confirming");
-      clearAllBtn.textContent = "清空全部紀錄";
-    }, 3500);
-  } else {
-    clearTimeout(clearConfirmTimer);
-    clearAllBtn.classList.remove("confirming");
-    clearAllBtn.textContent = "清空全部紀錄";
-    records = [];
-    saveRecords();
-    renderAll();
-    showToast("已清空全部紀錄");
-  }
-});
-
-// 初始化
-loadAllState();
-playerNameInput.value = prefs.playerName || "Phigros Player";
-artUrlTemplateInput.value = prefs.artUrlTemplate || "";
-updateArtCountUI();
-renderAll();
-initRemoteJacketIndex(false);
-</script>
-</body>
-</html>
