@@ -79,7 +79,7 @@ input:focus,select:focus{border-color:var(--accent)}
 .toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .b30-panel{display:none;margin-top:14px;background:#0a1020;border:1px solid rgba(251,191,36,.45);border-radius:12px;padding:16px}
 .b30-panel.open{display:block;animation:sd .15s ease-out}
-.b30-controls{display:grid;grid-template-columns:175px 225px 1fr auto auto;gap:10px;align-items:end;margin-bottom:10px}
+.b30-controls{display:grid;grid-template-columns:175px 235px 1fr auto auto;gap:10px;align-items:end;margin-bottom:10px}
 @media(max-width:980px){.b30-controls{grid-template-columns:1fr 1fr}.b30-controls .url-field{grid-column:1/-1}}
 .b30-tip{font-size:.77rem;color:var(--muted);margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .check-label{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);cursor:pointer;user-select:none}
@@ -92,26 +92,29 @@ input:focus,select:focus{border-color:var(--accent)}
 .badge-count{background:var(--card);color:var(--accent);font-size:.76rem;padding:2px 8px;border-radius:999px;border:1px solid var(--border)}
 .badge-gold{color:var(--gold);border-color:rgba(251,191,36,.4)}
 .cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:1060px){.cards-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:640px){.cards-grid{grid-template-columns:1fr}}
-.chart-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px;position:relative;display:flex;align-items:center;gap:10px;min-height:94px}
+@media(max-width:1260px){.cards-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.cards-grid{grid-template-columns:1fr}}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px;position:relative;display:flex;align-items:center;gap:10px;min-height:133px}
 .chart-card:hover{border-color:#475569}
 .chart-card.p3-card{border-color:rgba(251,191,36,.45);background:linear-gradient(145deg,#1f2942,#262229)}
-.chart-card.empty{background:var(--card-empty);border:1px dashed #24314d;color:#475569;justify-content:center;font-size:.82rem}
-.card-thumb{width:128px;height:78px;border-radius:7px;flex-shrink:0;background:#0f172a;border:1px solid var(--border);overflow:hidden;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.66rem;color:var(--muted);text-align:center}
+.chart-card.empty{background:var(--card-empty);border:1px dashed #24314d;color:#475569;justify-content:center;font-size:.82rem;min-height:92px}
+.card-thumb{width:192px;height:117px;border-radius:8px;flex-shrink:0;background:#0f172a;border:1px solid var(--border);overflow:hidden;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--muted);text-align:center}
+@media(max-width:520px){.chart-card{min-height:106px}.card-thumb{width:148px;height:90px}}
 .card-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.card-thumb:hover::after{content:"自訂圖";position:absolute;inset:0;background:rgba(11,17,32,.78);color:#fff;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center}
-.card-content{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
-.card-top{display:flex;align-items:center;gap:5px;padding-right:70px}
-.rank-num{font-size:.74rem;font-weight:800;color:var(--muted);font-family:monospace;flex-shrink:0}.p3-card .rank-num{color:var(--gold)}
+.card-thumb:hover::after{content:"自訂圖";position:absolute;inset:0;background:rgba(11,17,32,.78);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.card-content{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:2px 0}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card-top-left{display:flex;align-items:center;gap:5px;min-width:0}
+.rank-num{font-size:.76rem;font-weight:800;color:var(--muted);font-family:monospace;flex-shrink:0}.p3-card .rank-num{color:var(--gold)}
 .diff-pill{font-size:.67rem;font-weight:800;padding:1px 6px;border-radius:4px;color:#fff;flex-shrink:0}
 .diff-EZ{background:var(--ez);color:#022c22}.diff-HD{background:var(--hd)}.diff-IN{background:var(--in)}.diff-AT{background:#475060;border:1px solid #6b7689}.diff-CUSTOM{background:#64748b}
-.song-name{font-size:.86rem;font-weight:600;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-.card-btns{position:absolute;top:7px;right:7px;display:flex;gap:3px}
+.song-name{font-size:.94rem;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.song-name.wrapped{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;line-height:1.22}
+.card-btns{display:flex;gap:3px;flex-shrink:0}
 .icon-btn{width:22px;height:22px;border-radius:6px;border:1px solid transparent;background:rgba(15,23,42,.65);color:var(--muted);font-size:.73rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .icon-btn:hover{color:var(--accent);border-color:rgba(56,189,248,.45)}.icon-btn.del:hover{background:rgba(244,63,94,.2);color:var(--danger)}
-.card-bottom{display:flex;justify-content:space-between;align-items:baseline;font-size:.75rem;color:var(--muted);font-family:monospace;gap:4px;flex-wrap:wrap}
-.rating-val{font-size:.94rem;font-weight:700;color:var(--accent)}.p3-card .rating-val{color:var(--gold)}
+.card-bottom{display:flex;justify-content:space-between;align-items:baseline;font-size:.76rem;color:var(--muted);font-family:monospace;gap:4px;flex-wrap:wrap}
+.rating-val{font-size:1rem;font-weight:800;color:var(--accent)}.p3-card .rating-val{color:var(--gold)}
 /* Page 2 */
 .floor-summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
 @media(max-width:820px){.floor-summary-grid{grid-template-columns:repeat(2,1fr)}}
@@ -221,14 +224,14 @@ input:focus,select:focus{border-color:var(--accent)}
       </div>
 
       <div class="b30-panel" id="b30-panel">
-        <div class="drawer-header"><h3 style="color:var(--gold)">B30 成績圖生成器（仿 Phi-Plugin 大曲繪版｜僅顯示名字與 RKS、含 OVER FLOW、無評級）</h3><button type="button" class="drawer-close" id="close-b30-btn">收合 ✕</button></div>
+        <div class="drawer-header"><h3 style="color:var(--gold)">B30 成績圖生成器（仿 Phi-Plugin 超大曲繪版｜長歌名自動縮字｜含 OVER FLOW、無評級）</h3><button type="button" class="drawer-close" id="close-b30-btn">收合 ✕</button></div>
         <div class="b30-controls">
           <div class="field"><label for="player-name-input">玩家名稱</label><input type="text" id="player-name-input" placeholder="Phigros Player" maxlength="24"/></div>
           <div class="field"><label for="b30-style-select">版型／曲繪大小</label>
             <select id="b30-style-select">
-              <option value="phi">仿 Phi-Plugin 大曲繪（預設・1:1 毛玻璃）</option>
-              <option value="full">滿版大曲繪（曲繪鋪滿全卡）</option>
-              <option value="classic">經典簡潔版</option>
+              <option value="phi">仿 Phi-Plugin 超大曲繪（預設・1.5×）</option>
+              <option value="full">滿版大曲繪（曲繪鋪滿全卡・1.5×）</option>
+              <option value="classic">經典簡潔版（1.5×）</option>
             </select>
           </div>
           <div class="field url-field"><label for="art-url-template">自訂曲繪網址範本（留空＝自動開源曲繪庫）</label><input type="url" id="art-url-template" placeholder="留空即自動使用開源 Phigros CDN"/></div>
@@ -454,7 +457,6 @@ const SONG_DB=[
 const $=id=>document.getElementById(id);
 const DIFF_ORDER=["AT","IN","HD","EZ"];
 const DIFF_INDEX={EZ:1,HD:2,IN:3,AT:4};
-// AT 採用參考圖的深炭灰，與 IN 紅 / HD 藍 / EZ 綠一致
 const DIFF_COLORS={EZ:"#10b981",HD:"#3b82f6",IN:"#e03c3c",AT:"#404856",CUSTOM:"#64748b"};
 const STORAGE_KEY="phigros_rks_records_v402",ART_STORAGE_KEY="phigros_rks_jackets_v1",PREFS_STORAGE_KEY="phigros_rks_prefs_v1";
 const IDB_NAME="phigros_rks_db_v402",IDB_STORE="kv";
@@ -585,6 +587,7 @@ function switchPage(p,uh=true){
   $("page-b30").classList.toggle("active",currentPage==="b30");
   $("page-floor").classList.toggle("active",currentPage==="floor");
   if(currentPage==="floor"){closeDrawer();renderFloor();}
+  else requestAnimationFrame(fitCardSongNames);
   if(uh)try{const h=currentPage==="floor"?"#floor":"#b30";if(location.hash!==h)location.hash=h;}catch(e){}
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -594,7 +597,7 @@ $("goto-floor-btn").onclick=()=>switchPage("floor");
 $("back-b30-btn").onclick=()=>switchPage("b30");
 window.addEventListener("hashchange",()=>switchPage((location.hash||"").toLowerCase()==="#floor"?"floor":"b30",false));
 
-// 四步驟選擇器（已移除自訂手動輸入）
+// 四步驟選擇器
 const drawer=$("inline-drawer"),dTitle=$("drawer-title"),dBody=$("drawer-body"),dSw=$("drawer-search-wrap"),dSi=$("drawer-search-input");
 function updTriggers(){$("btn-diff").classList.toggle("active",activeDrawer==="DIFF");$("btn-const").classList.toggle("active",activeDrawer==="CONST");$("btn-song").classList.toggle("active",activeDrawer==="SONG");}
 function closeDrawer(){activeDrawer=null;drawer.classList.remove("open");dSw.style.display="none";dSi.value="";updTriggers();}
@@ -682,6 +685,24 @@ $("confirm-btn").onclick=()=>{
   saveRecords();renderAll();$("acc-input").value="";updLive();
 };
 
+// 網頁卡片長歌名自動縮字
+function fitCardSongNames(){
+  document.querySelectorAll(".card-content .song-name").forEach(el=>{
+    el.style.fontSize="";
+    el.classList.remove("wrapped");
+    if(!el.clientWidth)return;
+    let sz=15;
+    el.style.fontSize=sz+"px";
+    while(sz>10.5&&el.scrollWidth>el.clientWidth+1){
+      sz=Math.max(10.5,sz-0.5);
+      el.style.fontSize=sz+"px";
+    }
+    if(el.scrollWidth>el.clientWidth+1)el.classList.add("wrapped");
+  });
+}
+let rzTimer=null;
+window.addEventListener("resize",()=>{clearTimeout(rzTimer);rzTimer=setTimeout(fitCardSongNames,120);});
+
 function renderAll(){
   const{p3,b27,overflow,p3Sum,b27Sum,exactRks}=getB30();
   const floorVal=b27.length>=27?b27[26].rating:0;
@@ -695,6 +716,7 @@ function renderAll(){
   const og=$("overflow-grid");og.innerHTML="";
   if(!overflow.length)og.innerHTML=`<div class="chart-card empty" style="grid-column:1/-1">目前無溢出曲目（滿 27 首後，第 28 名起會顯示於此）</div>`;
   else overflow.forEach((it,i)=>og.appendChild(makeCard(it,`#${28+i}`,false)));
+  requestAnimationFrame(fitCardSongNames);
   if($("b30-panel").classList.contains("open"))generateB30(false);
   if(currentPage==="floor")renderFloor();
 }
@@ -704,7 +726,7 @@ function makeCard(item,rank,isP3){
   if(!item){card.className="chart-card empty";card.textContent=`${rank} 暫無分數`;return card;}
   const cands=getJacketUrls(item.song),dc=DIFF_COLORS[item.diff]||"#64748b";
   card.className=`chart-card ${isP3?"p3-card":""}`;
-  card.innerHTML=`<div class="card-thumb" title="點擊補傳曲繪" style="background:linear-gradient(135deg,${dc}55,#0f172a)"><span>無曲繪<br>點此上傳</span></div><div class="card-content"><div class="card-top"><span class="rank-num">${rank}</span><span class="diff-pill diff-${item.diff}">${item.diff}</span><span class="song-name" title="${esc(item.song)}">${esc(item.song)}</span></div><div class="card-bottom"><span>定數 ${item.constant.toFixed(1)}｜${item.acc.toFixed(2)}%</span><span class="rating-val">${item.rating.toFixed(4)}</span></div></div><div class="card-btns"><button type="button" class="icon-btn edit-btn" title="帶入修改 ACC">✎</button><button type="button" class="icon-btn art-btn" title="補傳曲繪">🖼️</button><button type="button" class="icon-btn del" title="刪除">✕</button></div>`;
+  card.innerHTML=`<div class="card-thumb" title="點擊補傳曲繪" style="background:linear-gradient(135deg,${dc}55,#0f172a)"><span>無曲繪<br>點此上傳</span></div><div class="card-content"><div class="card-top"><div class="card-top-left"><span class="rank-num">${rank}</span><span class="diff-pill diff-${item.diff}">${item.diff}</span></div><div class="card-btns"><button type="button" class="icon-btn edit-btn" title="帶入修改 ACC">✎</button><button type="button" class="icon-btn art-btn" title="補傳曲繪">🖼️</button><button type="button" class="icon-btn del" title="刪除">✕</button></div></div><div class="song-name" title="${esc(item.song)}">${esc(item.song)}</div><div class="card-bottom"><span>定數 ${item.constant.toFixed(1)}｜${item.acc.toFixed(2)}%</span><span class="rating-val">${item.rating.toFixed(4)}</span></div></div>`;
   const tb=card.querySelector(".card-thumb");
   if(cands.length){
     const img=document.createElement("img");img.alt=item.song;let ti=0;
@@ -738,7 +760,7 @@ $("single-art-input").onchange=e=>{
 };
 
 // ==========================================
-// B30 Canvas 產圖（仿 Phi-Plugin 大曲繪＋毛玻璃）
+// B30 Canvas 產圖（曲繪 1.5× 大＋自動縮字）
 // ==========================================
 function pPath(ctx,x,y,w,h,s){ctx.beginPath();ctx.moveTo(x+s,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w-s,y+h);ctx.lineTo(x,y+h);ctx.closePath();}
 function drawCover(ctx,img,x,y,w,h){
@@ -753,6 +775,30 @@ function drawBlurCover(ctx,img,x,y,w,h){
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(tmp,0,0,tw,th,x-8,y-8,w+16,h+16);ctx.restore();
 }
 function trunc(ctx,t,x,y,mw){if(ctx.measureText(t).width<=mw){ctx.fillText(t,x,y);return;}let s=t;while(s.length&&ctx.measureText(s+"…").width>mw)s=s.slice(0,-1);ctx.fillText(s+"…",x,y);}
+function drawFitText(ctx,text,x,y,maxW,maxFont,minFont,weight="800",family="monospace"){
+  let sz=maxFont;ctx.font=`${weight} ${sz}px ${family}`;
+  while(sz>minFont&&ctx.measureText(text).width>maxW){sz=Math.max(minFont,sz-0.5);ctx.font=`${weight} ${sz}px ${family}`;}
+  if(ctx.measureText(text).width<=maxW)ctx.fillText(text,x,y);else trunc(ctx,text,x,y,maxW);
+}
+// 歌名超寬時先逐步縮小字體，若縮到 10px 仍超出則再縮至 9.5px 並自動換成兩行
+function drawSongTitle(ctx,text,x,y,maxW,maxFont=18,minFont=10){
+  const fam="-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif";
+  let sz=maxFont;ctx.font=`800 ${sz}px ${fam}`;
+  while(sz>minFont&&ctx.measureText(text).width>maxW){sz=Math.max(minFont,sz-0.5);ctx.font=`800 ${sz}px ${fam}`;}
+  if(ctx.measureText(text).width<=maxW){ctx.fillText(text,x,y);return;}
+  sz=9.5;ctx.font=`800 ${sz}px ${fam}`;
+  const mid=Math.floor(text.length/2);let cut=-1;
+  for(let d=0;d<text.length/2;d++){
+    if(text[mid-d]===" "||text[mid-d]==="-"){cut=mid-d+(text[mid-d]==="-"?1:0);break;}
+    if(text[mid+d]===" "||text[mid+d]==="-"){cut=mid+d+(text[mid+d]==="-"?1:0);break;}
+  }
+  if(cut<=0)cut=mid;
+  let l1=text.slice(0,cut).trim(),l2=text.slice(cut).trim();
+  while(l1.length>1&&ctx.measureText(l1).width>maxW){l2=l1.slice(-1)+l2;l1=l1.slice(0,-1).trim();}
+  if(!l2){trunc(ctx,text,x,y,maxW);return;}
+  trunc(ctx,l1,x,y-6.5,maxW);
+  trunc(ctx,l2,x,y+6.5,maxW);
+}
 function loadImg(src,r,ms=6500){return new Promise(res=>{const im=new Image();if(r)im.crossOrigin="anonymous";let d=false;const f=v=>{if(!d){d=true;res(v);}};const tm=setTimeout(()=>f(null),ms);im.onload=()=>{clearTimeout(tm);f(im);};im.onerror=()=>{clearTimeout(tm);f(null);};im.src=src;});}
 async function getBestImg(song){
   if(jacketMap[song])return await loadImg(jacketMap[song],false,3000);
@@ -762,19 +808,19 @@ async function getBestImg(song){
 }
 function drawDefCover(ctx,x,y,w,h,item){
   const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,"#1e293b");g.addColorStop(1,(DIFF_COLORS[item.diff]||"#38bdf8")+"88");
-  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.fillStyle="rgba(255,255,255,.22)";ctx.font="800 54px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.fillStyle="rgba(255,255,255,.22)";ctx.font="800 62px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText((item.song.trim()[0]||"P").toUpperCase(),x+w/2,y+h/2);ctx.textAlign="left";ctx.textBaseline="alphabetic";
 }
 function drawRankTag(ctx,x,y,s,ch,lbl,isP3){
-  const th=22,tw=50,ts=th*(s/ch),tx=x+s-6,ty=y-5;
+  const th=24,tw=54,ts=th*(s/ch),tx=x+s-6,ty=y-5;
   ctx.save();ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=5;ctx.shadowOffsetY=2;pPath(ctx,tx,ty,tw,th,ts);ctx.fillStyle="#f8fafc";ctx.fill();ctx.restore();
-  ctx.save();ctx.fillStyle=isP3?"#b45309":"#0f172a";ctx.font="800 13px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(lbl,tx+ts*.5+(tw-ts)/2,ty+th/2+.5);ctx.restore();
+  ctx.save();ctx.fillStyle=isP3?"#b45309":"#0f172a";ctx.font="800 14px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(lbl,tx+ts*.5+(tw-ts)/2,ty+th/2+.5);ctx.restore();
 }
 function drawB30Card(ctx,x,y,w,h,s,item,rank,isP3,img,style,pushTxt){
   ctx.save();
   if(!item){
     pPath(ctx,x,y,w,h,s);ctx.fillStyle="rgba(18,24,32,.72)";ctx.fill();ctx.setLineDash([7,6]);ctx.strokeStyle=isP3?"rgba(251,191,36,.42)":"rgba(148,163,184,.4)";ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle=isP3?"rgba(251,191,36,.65)":"#94a3b8";ctx.font="700 18px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("暫無分數",x+w/2,y+h/2+1);ctx.restore();
+    ctx.fillStyle=isP3?"rgba(251,191,36,.65)":"#94a3b8";ctx.font="700 19px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("暫無分數",x+w/2,y+h/2+1);ctx.restore();
     drawRankTag(ctx,x,y,s,h,rank,isP3);return;
   }
   const isPhi=Math.abs(item.acc-100)<1e-4,dc=DIFF_COLORS[item.diff]||"#64748b";
@@ -786,12 +832,12 @@ function drawB30Card(ctx,x,y,w,h,s,item,rank,isP3,img,style,pushTxt){
     const sc=ctx.createLinearGradient(x+w*.25,y,x+w,y);sc.addColorStop(0,"rgba(8,12,20,.04)");sc.addColorStop(.45,"rgba(8,12,20,.62)");sc.addColorStop(1,"rgba(8,12,20,.92)");
     ctx.fillStyle=sc;ctx.fillRect(x,y,w,h);
     const rx=x+w-s-16;ctx.textAlign="right";ctx.textBaseline="middle";ctx.shadowColor="rgba(0,0,0,.85)";ctx.shadowBlur=7;
-    ctx.fillStyle="#fff";ctx.font="800 18px sans-serif";trunc(ctx,item.song,rx,y+h*.22,w*.56);
-    ctx.fillStyle=isPhi?"#fde047":"#fff";ctx.font="800 35px monospace";ctx.fillText(`${item.acc.toFixed(2)}%`,rx,y+h*.54);
-    ctx.fillStyle="rgba(241,245,249,.92)";ctx.font="700 13px monospace";ctx.fillText(pushTxt,rx+s*.2,y+h*.82);ctx.shadowBlur=0;
+    ctx.fillStyle="#fff";drawSongTitle(ctx,item.song,rx,y+h*.22,w*.60,20,11);
+    ctx.fillStyle=isPhi?"#fde047":"#fff";drawFitText(ctx,`${item.acc.toFixed(2)}%`,rx,y+h*.54,w*.56,38,26);
+    ctx.fillStyle="rgba(241,245,249,.92)";drawFitText(ctx,pushTxt,rx+s*.2,y+h*.82,w*.58,14,10.5,"700");ctx.shadowBlur=0;
   }else{
-    // phi（仿 Phi-Plugin 1:1 大曲繪＋毛玻璃）或 classic
-    const artW=style==="phi"?222:192,infoW=w-s-artW;
+    // phi（超大曲繪 268×170 ≈ 1.51×）或 classic（240×138 ≈ 1.57×）
+    const artW=style==="phi"?268:240,infoW=w-s-artW;
     if(img){
       drawBlurCover(ctx,img,x,y,w,h);
       ctx.fillStyle=isP3?"rgba(22,28,36,.44)":"rgba(14,20,30,.50)";ctx.fillRect(x,y,w,h);
@@ -801,23 +847,22 @@ function drawB30Card(ctx,x,y,w,h,s,item,rank,isP3,img,style,pushTxt){
     ctx.save();ctx.beginPath();ctx.moveTo(x+s,y);ctx.lineTo(x+s+artW,y);ctx.lineTo(x+artW,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.clip();
     if(img)drawCover(ctx,img,x,y,artW+s,h);else drawDefCover(ctx,x,y,artW+s,h,item);
     ctx.restore();
-    // 左右分界光線
     ctx.strokeStyle=isP3?"rgba(253,224,71,.58)":"rgba(255,255,255,.32)";ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x+s+artW,y);ctx.lineTo(x+artW,y+h);ctx.stroke();
 
-    const lAt=dy=>x+artW+s*(1-dy/h),cAt=dy=>lAt(dy)+infoW/2;
+    const lAt=dy=>x+artW+s*(1-dy/h),cAt=dy=>lAt(dy)+infoW/2,maxW=infoW-18;
     ctx.textAlign="center";ctx.textBaseline="middle";ctx.shadowColor="rgba(0,0,0,.65)";ctx.shadowBlur=5;
-    ctx.fillStyle="#ffffff";ctx.font=style==="phi"?"800 17px -apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif":"700 15px sans-serif";
-    trunc(ctx,item.song,cAt(h*.21),y+h*.21,infoW-16);
+    ctx.fillStyle="#ffffff";
+    drawSongTitle(ctx,item.song,cAt(h*.18),y+h*.18,maxW,style==="phi"?18:16,10);
     ctx.shadowBlur=0;
     ctx.strokeStyle="rgba(255,255,255,.78)";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(lAt(h*.34)+12,y+h*.34);ctx.lineTo(lAt(h*.34)+infoW-12,y+h*.34);ctx.stroke();
     ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=6;
-    ctx.fillStyle=isPhi?"#fde047":"#ffffff";ctx.font=style==="phi"?"800 32px monospace":"800 28px monospace";
-    ctx.fillText(`${item.acc.toFixed(2)}%`,cAt(h*.58),y+h*.58);
+    ctx.fillStyle=isPhi?"#fde047":"#ffffff";
+    drawFitText(ctx,`${item.acc.toFixed(2)}%`,cAt(h*.54),y+h*.54,maxW,style==="phi"?31:27,20);
     ctx.shadowBlur=0;
-    ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(lAt(h*.76)+16,y+h*.76);ctx.lineTo(lAt(h*.76)+infoW-16,y+h*.76);ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(lAt(h*.74)+14,y+h*.74);ctx.lineTo(lAt(h*.74)+infoW-14,y+h*.74);ctx.stroke();
     ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=4;
-    ctx.fillStyle="rgba(248,250,252,.95)";ctx.font="700 12px monospace";
-    ctx.fillText(pushTxt,cAt(h*.87),y+h*.87);
+    ctx.fillStyle="rgba(248,250,252,.95)";
+    drawFitText(ctx,pushTxt,cAt(h*.87),y+h*.87,maxW,style==="phi"?12:11.5,9,"700");
     ctx.shadowBlur=0;
   }
   ctx.restore();
@@ -839,15 +884,13 @@ async function generateB30(fb=true){
   const ov=overflow.slice(0,60),hid=Math.max(0,overflow.length-60);
   const songs=[...new Set([...p3,...b27,...ov].map(x=>x.song))],imgs={};let fin=0;
   await Promise.all(songs.map(async s=>{imgs[s]=await getBestImg(s);st.textContent=`載入曲繪 (${++fin}/${songs.length})...`;}));
-  const W=1440,cardW=450,cardH=style==="classic"?110:136,slant=20,vGap=24,stepX=cardW-slant+vGap,gW=2*stepX+cardW,sx=(W-gW)/2,ex=sx+gW,gapY=20;
+  const W=1440,cardW=466,cardH=style==="classic"?138:(style==="full"?196:170),slant=18,vGap=14,stepX=cardW-slant+vGap,gW=2*stepX+cardW,sx=(W-gW)/2,ex=sx+gW,gapY=20;
   const hY=32,hH=86,p3Y=hY+hH+34,b27Y=p3Y+cardH+28,b27Bot=b27Y+9*cardH+8*gapY,ovDivY=b27Bot+40,ovY=ovDivY+38,ovRows=ov.length?Math.ceil(ov.length/3):1,ovBot=ovY+ovRows*cardH+(ovRows-1)*gapY;
   const H=ovBot+44+(hid?34:0),cv=$("b30-canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");
 
-  // 沉穩深炭灰漸層底圖（貼近參考圖氛圍）
   const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#121920");bg.addColorStop(.5,"#1a232b");bg.addColorStop(1,"#0e141b");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
   ctx.save();ctx.strokeStyle="rgba(255,255,255,.025)";ctx.lineWidth=2;for(let i=-H;i<W+H;i+=58){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i-260,H);ctx.stroke();}ctx.restore();
 
-  // Header（僅顯示名字與 RKS）
   const hs=16,rw=240,nw=600,bw=rw+nw-hs,bx=(W-bw)/2;
   ctx.save();ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=16;pPath(ctx,bx,hY,bw,hH,hs);ctx.fillStyle="rgba(17,24,32,.86)";ctx.fill();ctx.restore();
   ctx.save();pPath(ctx,bx,hY,rw,hH,hs);ctx.fillStyle="#f1f5f9";ctx.fill();ctx.restore();
@@ -855,13 +898,12 @@ async function generateB30(fb=true){
   pPath(ctx,bx,hY,bw,hH,hs);ctx.strokeStyle="rgba(255,255,255,.26)";ctx.lineWidth=1.4;ctx.stroke();
   ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#475569";ctx.font="800 12px monospace";ctx.fillText("RKS",bx+rw/2+4,hY+22);
   ctx.fillStyle="#0f172a";ctx.font="800 38px monospace";ctx.fillText(exactRks.toFixed(4),bx+rw/2-2,hY+55);
-  ctx.fillStyle="#f8fafc";ctx.font="800 36px -apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif";
-  trunc(ctx,(prefs.playerName||"Phigros Player").trim()||"Phigros Player",bx+rw-hs/2+(nw-hs)/2,hY+hH/2+1,nw-70);
+  ctx.fillStyle="#f8fafc";
+  drawFitText(ctx,(prefs.playerName||"Phigros Player").trim()||"Phigros Player",bx+rw-hs/2+(nw-hs)/2,hY+hH/2+1,nw-70,36,22,"800","-apple-system,BlinkMacSystemFont,'Noto Sans TC',sans-serif");
 
   for(let i=0;i<3;i++){const it=p3[i];drawB30Card(ctx,sx+i*stepX,p3Y,cardW,cardH,slant,it,`P${i+1}`,true,it?imgs[it.song]:null,style,it?getPushText(it,b27,exactRks):"");}
   for(let i=0;i<27;i++){const it=b27[i];drawB30Card(ctx,sx+(i%3)*stepX,b27Y+Math.floor(i/3)*(cardH+gapY),cardW,cardH,slant,it,`#${i+1}`,false,it?imgs[it.song]:null,style,it?getPushText(it,b27,exactRks):"");}
 
-  // OVER FLOW 斜線分隔條
   ctx.save();ctx.font="italic 800 25px sans-serif";const cx=(sx+ex)/2,tw=ctx.measureText("OVER FLOW").width,le=cx-tw/2-112,rs=cx+tw/2+112;
   const lg=ctx.createLinearGradient(sx,ovDivY,le,ovDivY);lg.addColorStop(0,"rgba(255,255,255,.08)");lg.addColorStop(1,"rgba(255,255,255,.85)");ctx.fillStyle=lg;ctx.fillRect(sx,ovDivY-2,le-sx,4);
   const rg=ctx.createLinearGradient(rs,ovDivY,ex,ovDivY);rg.addColorStop(0,"rgba(255,255,255,.85)");rg.addColorStop(1,"rgba(255,255,255,.08)");ctx.fillStyle=rg;ctx.fillRect(rs,ovDivY-2,ex-rs,4);
