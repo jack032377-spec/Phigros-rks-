@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phigros Rks 計算器 & B30 產圖器 (Ver. 4.0.2)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #131c31;
+      --drawer: #0e1628;
+      --card: #1a2540;
+      --card-empty: #11182b;
+      --border: #2a395c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --gold: #fbbf24;
+      --danger: #f43f5e;
+      --ez: #10b981;
+      --hd: #3b82f6;
+      --in: #ef4444;
+      --at: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 8px;
+    }
+    .container { width: 100%; max-width: 100%; margin: 0; }
+
+    /* Header & RKS Summary */
+    .header {
+      background: linear-gradient(135deg, #16223d 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .title-area h1 { font-size: 1.35rem; letter-spacing: 0.5px; color: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .title-area p { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+
+    .cdn-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--muted);
+    }
+    .cdn-pill.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.12); }
+    .cdn-pill.err { color: #fda4af; border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.12); }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .rks-box {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: rgba(11, 17, 32, 0.7);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 12px;
+    }
+    .rks-main { text-align: center; }
+    .rks-label { font-size: 0.72rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; }
+    .rks-value { font-size: 2.1rem; font-weight: 800; color: #fff; line-height: 1.1; }
+    .rks-exact { font-size: 0.74rem; color: var(--muted); font-family: monospace; }
+    .rks-stats {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 4px 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-left: 1px solid var(--border);
+      padding-left: 14px;
+    }
+    .rks-stats span b { color: var(--text); font-family: monospace; }
+
+    /* Input Panel */
+    .input-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .input-grid {
+      display: grid;
+      grid-template-columns: 160px 190px 1fr 145px auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 920px) {
+      .input-grid { grid-template-columns: 1fr 1fr; }
+      .input-grid .song-field { grid-column: 1 / -1; }
+      .input-grid .btn-field { grid-column: 1 / -1; }
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    /* Trigger Buttons */
+    .picker-trigger {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.2s, background 0.2s;
+      min-height: 42px;
+    }
+    .picker-trigger:hover:not(:disabled) { border-color: var(--accent); background: #101a30; }
+    .picker-trigger.active {
+      border-color: var(--accent);
+      background: #101e38;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+    .picker-trigger:disabled { opacity: 0.45; cursor: not-allowed; }
+    .picker-trigger .trigger-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .picker-trigger .arrow { font-size: 0.72rem; color: var(--muted); flex-shrink: 0; transition: transform 0.15s; }
+    .picker-trigger.active .arrow { transform: rotate(180deg); color: var(--accent); }
+
+    input[type="number"], input[type="text"], input[type="url"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      min-height: 42px;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .btn {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.94rem;
+      min-height: 42px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+      width: 100%;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-b30 {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #1e1b08;
+      font-weight: 800;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: filter 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn-b30:hover { filter: brightness(1.08); }
+    .btn-b30:active { transform: scale(0.98); }
+
+    /* Inline Drawer Directly Below Input Buttons */
+    .inline-drawer {
+      display: none;
+      margin-top: 14px;
+      background: var(--drawer);
+      border: 1px solid #3b4f7a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      animation: slideDown 0.14s ease-out;
+    }
+    .inline-drawer.open { display: block; }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .drawer-header h3 { font-size: 0.95rem; color: var(--accent); font-weight: 700; }
+    .drawer-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .drawer-close:hover { color: #fff; border-color: var(--muted); }
+
+    .drawer-search { margin-bottom: 10px; }
+    .drawer-body { max-height: 320px; overflow-y: auto; padding-right: 4px; }
+
+    /* Difficulty Choice Buttons */
+    .diff-options-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .diff-options-grid { grid-template-columns: repeat(2, 1fr); } }
+    .diff-choice-btn {
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .diff-choice-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .diff-choice-btn small { font-size: 0.72rem; font-weight: 500; opacity: 0.9; }
+    .choice-AT { background: rgba(168, 85, 247, 0.2); border-color: var(--at); color: #e9d5ff; }
+    .choice-IN { background: rgba(239, 68, 68, 0.2); border-color: var(--in); color: #fecaca; }
+    .choice-HD { background: rgba(59, 130, 246, 0.2); border-color: var(--hd); color: #bfdbfe; }
+    .choice-EZ { background: rgba(16, 185, 129, 0.2); border-color: var(--ez); color: #a7f3d0; }
+    .choice-CUSTOM { background: rgba(148, 163, 184, 0.14); border-color: #64748b; color: #e2e8f0; font-size: 0.92rem; }
+
+    /* Integer Constant Buttons */
+    .const-options-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    @media (max-width: 820px) { .const-options-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 500px) { .const-options-grid { grid-template-columns: repeat(3, 1fr); } }
+    .const-choice-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 8px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .const-choice-btn:hover { border-color: var(--accent); background: #223052; }
+    .const-choice-btn .lv-num { display: block; font-size: 1.15rem; font-weight: 800; color: var(--accent); font-family: monospace; }
+    .const-choice-btn .lv-sub { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* Song Choice Grid */
+    .song-options-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (max-width: 680px) { .song-options-list { grid-template-columns: 1fr; } }
+    .song-choice-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .song-choice-btn:hover { border-color: var(--accent); background: #223052; }
+    .song-choice-name { font-size: 0.88rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .song-choice-const {
+      font-family: monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 1px 7px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Preview & Toolbar */
+    .preview-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+    .preview-rating { color: var(--muted); }
+    .preview-rating strong { color: var(--accent); font-size: 1.05rem; font-family: monospace; }
+    .phi-tag {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+    .btn-ghost.danger:hover { color: var(--danger); border-color: var(--danger); }
+    .btn-ghost.confirming {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fecdd3;
+      border-color: var(--danger);
+      font-weight: 700;
+    }
+
+    /* B30 Generator Panel */
+    .b30-panel {
+      display: none;
+      margin-top: 14px;
+      background: #0a1020;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 12px;
+      padding: 16px;
+      animation: slideDown 0.16s ease-out;
+    }
+    .b30-panel.open { display: block; }
+    .b30-controls {
+      display: grid;
+      grid-template-columns: 200px 1fr auto auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 860px) {
+      .b30-controls { grid-template-columns: 1fr 1fr; }
+      .b30-controls .url-field { grid-column: 1 / -1; }
+    }
+    .b30-tip {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .b30-preview-wrap {
+      background: #050812;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .b30-preview-wrap img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    .b30-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* Sections */
+    .section { margin-bottom: 24px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .section-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .badge-count {
+      background: var(--card);
+      color: var(--accent);
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .badge-gold { color: var(--gold); border-color: rgba(251, 191, 36, 0.4); }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 960px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .cards-grid { grid-template-columns: 1fr; } }
+
+    /* Chart Card with Jacket Thumbnail */
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 82px;
+      transition: border-color 0.2s;
+    }
+    .chart-card:hover { border-color: #475569; }
+    .chart-card.p3-card {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(145deg, #1f2942 0%, #262229 100%);
+    }
+    .chart-card.empty {
+      background: var(--card-empty);
+      border: 1px dashed #24314d;
+      color: #475569;
+      justify-content: center;
+      font-size: 0.82rem;
+    }
+
+    .card-thumb {
+      width: 72px;
+      height: 54px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-thumb:hover::after {
+      content: "自訂圖";
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.78);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-content { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .card-top { display: flex; align-items: center; gap: 6px; padding-right: 48px; }
+    .rank-num { font-size: 0.76rem; font-weight: 800; color: var(--muted); font-family: monospace; flex-shrink: 0; }
+    .p3-card .rank-num { color: var(--gold); }
+
+    .diff-pill { font-size: 0.7rem; font-weight: 800; padding: 1px 6px; border-radius: 4px; color: #fff; letter-spacing: 0.5px; flex-shrink: 0; }
+    .diff-EZ { background: var(--ez); color: #022c22; }
+    .diff-HD { background: var(--hd); }
+    .diff-IN { background: var(--in); }
+    .diff-AT { background: var(--at); }
+    .diff-CUSTOM { background: #64748b; }
+
+    .song-name { font-size: 0.88rem; font-weight: 600; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+
+    .card-btns { position: absolute; top: 7px; right: 7px; display: flex; gap: 4px; }
+    .icon-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--muted);
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover { color: var(--accent); border-color: rgba(56, 189, 248, 0.45); }
+    .icon-btn.del:hover { background: rgba(244, 63, 94, 0.2); color: var(--danger); border-color: rgba(244, 63, 94, 0.5); }
+
+    .card-bottom { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.78rem; color: var(--muted); font-family: monospace; gap: 6px; }
+    .rating-val { font-size: 0.94rem; font-weight: 700; color: var(--accent); }
+    .p3-card .rating-val { color: var(--gold); }
+
+    /* Top Toast Notification */
+    .toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s;
+      z-index: 1100;
+    }
+    .toast.warn { border-color: var(--danger); color: #fecdd3; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- 頂部 RKS 總覽 -->
+  <div class="header">
+    <div class="title-area">
+      <h1>
+        <span>Phigros Rks 計算器</span>
+        <span style="font-size:0.8rem;color:var(--accent);font-weight:500;">Ver. 4.0.2</span>
+        <span class="cdn-pill" id="cdn-status-pill">線上曲繪庫連線中...</span>
+      </h1>
+      <p>公式：(P3 定數總和 + B27 單曲 Rating 總和) ÷ 30｜已啟用線上曲繪自動載入與雙重自動存檔</p>
+    </div>
+    <div class="header-right">
+      <div class="rks-box">
+        <div class="rks-main">
+          <div class="rks-label">Current Rks</div>
+          <div class="rks-value" id="total-rks">0.00</div>
+          <div class="rks-exact" id="exact-rks">0.0000</div>
+        </div>
+        <div class="rks-stats">
+          <span>P3 總和：<b id="p3-sum">0.00</b></span>
+          <span>已存曲數：<b id="total-count">0</b></span>
+          <span>B27 總和：<b id="b27-sum">0.00</b></span>
+          <span>B27 地板：<b id="b27-floor">0.0000</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 按鈕式四步驟輸入區 -->
+  <div class="input-panel">
+    <div class="input-grid">
+      <div class="field">
+        <label>1. 難度</label>
+        <button type="button" class="picker-trigger" id="btn-diff">
+          <span class="trigger-text" id="btn-diff-text">選擇難度</span>
+          <span class="arrow">▼</span>
+        </button>
+      </div>
+
+      <div class="field">
+        <label>2. 定數（個位）</label>
+        <button type="button" class="picker-trigger" id="btn-const" disabled>
+          <span class="trigger-text" id="btn-const-text">選擇定數</span>
+          <span class="arrow">▼</span>
+        </button>
+        <input type="number" id="custom-const" step="0.1" min="0.1" max="20" placeholder="輸入精準定數 (如 16.5)" style="display:none;" />
+      </div>
+
+      <div class="field song-field">
+        <label>3. 歌曲</label>
+        <button type="button" class="picker-trigger" id="btn-song" disabled>
+          <span class="trigger-text" id="btn-song-text">選擇歌曲</span>
+          <span class="arrow">▼</span>
+        </button>
+        <input type="text" id="custom-song" placeholder="輸入自訂歌曲名稱" style="display:none;" />
+      </div>
+
+      <div class="field">
+        <label for="acc-input">4. ACC (%)</label>
+        <input type="number" id="acc-input" step="0.01" min="0" max="100" placeholder="例如 99.50" />
+      </div>
+
+      <div class="field btn-field">
+        <button type="button" class="btn" id="confirm-btn">確認加入</button>
+      </div>
+    </div>
+
+    <!-- 按鈕正下方展開的選擇面板 -->
+    <div class="inline-drawer" id="inline-drawer">
+      <div class="drawer-header">
+        <h3 id="drawer-title">請選擇</h3>
+        <button type="button" class="drawer-close" id="drawer-close-btn">收合 ✕</button>
+      </div>
+      <div class="drawer-search" id="drawer-search-wrap" style="display:none;">
+        <input type="text" id="drawer-search-input" placeholder="輸入歌名關鍵字快速篩選..." />
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </div>
+
+    <!-- 預覽列與工具列 -->
+    <div class="preview-bar">
+      <div class="preview-rating">
+        單曲 Rating 預覽：<strong id="live-rating">0.0000</strong>
+        <span id="live-phi-badge" class="phi-tag" style="display:none;">★ Phi (納入 P3 候選)</span>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn-b30" id="open-b30-btn">🖼️ 生成 B30 圖片</button>
+        <input type="file" id="single-art-input" accept="image/*" style="display:none;" />
+        <button type="button" class="btn-ghost" id="export-btn">匯出 JSON</button>
+        <button type="button" class="btn-ghost" id="import-btn">匯入 JSON</button>
+        <input type="file" id="import-file" accept=".json" style="display:none;" />
+        <button type="button" class="btn-ghost danger" id="clear-all-btn">清空全部紀錄</button>
+      </div>
+    </div>
+
+    <!-- B30 圖片生成與預覽面板 -->
+    <div class="b30-panel" id="b30-panel">
+      <div class="drawer-header">
+        <h3 style="color:var(--gold);">B30 成績圖生成器（斜切深色版｜僅顯示名字與 RKS、含 OVER FLOW、無評級）</h3>
+        <button type="button" class="drawer-close" id="close-b30-btn">收合 ✕</button>
+      </div>
+
+      <div class="b30-controls">
+        <div class="field">
+          <label for="player-name-input">玩家名稱（顯示在圖上）</label>
+          <input type="text" id="player-name-input" placeholder="Phigros Player" maxlength="24" />
+        </div>
+        <div class="field url-field">
+          <label for="art-url-template">線上曲繪來源（留空＝預設自動連線開源曲繪庫；也可自填 {id} 或 {song} 網址）</label>
+          <input type="url" id="art-url-template" placeholder="留空即自動使用內建 Phigros 開源曲繪 CDN" />
+        </div>
+        <div class="field">
+          <button type="button" class="btn-b30" id="render-b30-btn" style="min-height:42px;width:100%;justify-content:center;">重新繪製 B30</button>
+        </div>
+        <div class="field">
+          <button type="button" class="btn" id="download-b30-btn" style="min-height:42px;">下載 PNG</button>
+        </div>
+      </div>
+
+      <div class="b30-tip">
+        💡 <b>自動曲繪說明：</b>系統會自動透過開源 CDN（jsDelivr / GitHub Raw）比對並載入 P3、B27 與 OVER FLOW 曲繪；若遇到剛實裝的新曲缺圖，可直接點擊下方該曲卡片左側縮圖手動補傳覆蓋。若按「下載 PNG」沒反應，請直接對下方圖片按<b>右鍵 → 另存圖片</b>（iPad／手機長按儲存到照片）。
+      </div>
+
+      <div class="b30-preview-wrap">
+        <div id="b30-status" style="color:var(--accent);font-size:0.86rem;padding:12px;display:none;">正在從線上曲繪庫載入並繪製 B30 圖片...</div>
+        <img id="b30-preview-img" alt="Phigros B30 預覽圖" />
+      </div>
+      <div class="b30-actions">
+        <span style="font-size:0.78rem;color:var(--muted);" id="b30-art-count">線上曲繪自動模式｜手動覆蓋曲繪：0 張</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-ghost" id="reload-cdn-btn">重新連線線上曲繪庫</button>
+          <button type="button" class="btn-ghost danger" id="clear-art-btn">清除手動覆蓋曲繪</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P3 區域 (固定 3 格) -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <span>P3 區（最高定數 Phi 100%）</span>
+        <span class="badge-count badge-gold" id="p3-count-badge">0 / 3</span>
+      </div>
+      <span style="font-size:0.78rem;color:var(--muted);">需 ACC = 100% 才會填入 P3（無紀錄將於 B30 圖顯示「暫無分數」）</span>
+    </div>
+    <div class="cards-grid" id="p3-grid"></div>
+  </div>
+
+  <!-- B27 區域 (與 P3 合稱 B30 計分區，固定 27 格) -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <span>B27 區（與 P3 合稱 B30 計分區）</span>
+        <span class="badge-count" id="b27-count-badge">0 / 27</span>
+      </div>
+      <span style="font-size:0.78rem;color:var(--muted);">依單曲 Rating 由高到低排序，滿 27 首後自動進入 Overflow</span>
+    </div>
+    <div class="cards-grid" id="b27-grid"></div>
+  </div>
+
+  <!-- Overflow 溢出區 -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">
+        <span>Overflow 區（候補／溢出紀錄）</span>
+        <span class="badge-count" id="overflow-count-badge">0 首</span>
+      </div>
+      <span style="font-size:0.78rem;color:var(--muted);">不計入當前 Rks，刪除上方曲目時會自動遞補</span>
+    </div>
+    <div class="cards-grid" id="overflow-grid"></div>
+  </div>
+</div>
+
+<!-- 離屏繪圖用 Canvas -->
+<canvas id="b30-canvas" style="display:none;"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+// Phigros 4.0.2 全曲定數庫: [曲名, EZ, HD, IN, AT]
+const SONG_DB = [
+  ["Desultory Signals", 10.0, 14.0, 17.0, 18.0],
+  ["Exoplanetary Mirage", 8.7, 13.4, 16.9, 17.9],
+  ["ハテ", 9.0, 13.9, 16.7, 17.9],
+  ["Entrance to the Chaos", 8.8, 13.7, 16.8, 17.6],
+  ["Rrhar'il", 7.0, 12.7, 16.1, 17.6],
+  ["Der Schneid", 7.0, 12.0, 16.1, 17.5],
+  ["Petrichor", 7.5, 13.8, 16.5, 17.5],
+  ["Distorted Fate", 8.1, 13.5, 16.3, 17.4],
+  ["Igallta", 7.5, 12.2, 16.1, 17.4],
+  ["QZKago Requiem", 7.0, 13.3, 16.3, 17.4],
+  ["+ERABY+E CONNEC+10N", 5.5, 11.6, 16.3, 17.3],
+  ["DESTRUCTION 3,2,1", 8.5, 13.1, 16.3, 17.3],
+  ["STARGAZERS", 5.5, 11.4, 16.3, 17.3],
+  ["祈 -我ら神祖と共に歩む者なり-", 7.0, 13.2, 16.4, 17.3],
+  ["AbsoluTe disoRdeR", 6.5, 12.4, 16.3, 17.2],
+  ["Stardust:RAY", 6.0, 12.3, 16.5, 17.2],
+  ["Hydra", 6.0, 11.6, 15.4, 17.1],
+  ["What do you want more than a Happy ending?", 0.5, 11.5, 16.1, 17.1],
+  ["幻影鬼魅 (PLEASE)", 5.5, 9.6, 15.2, 17.0],
+  ["玩具狂奏曲 -終焉-", 8.4, 13.1, 16.0, 17.0],
+  ["Archidoxen", 4.0, 10.0, 15.6, 16.9],
+  ["Der Richter", 5.5, 11.4, 15.6, 16.9],
+  ["INFiNiTE ENERZY -Overdoze-", 6.5, 12.3, 14.8, 16.9],
+  ["Re：End of a Dream", 7.5, 13.0, 15.9, 16.9],
+  ["BANGING STRIKE", 5.0, 10.2, 15.9, 16.8],
+  ["sølips", 7.5, 12.8, 16.0, 16.8],
+  ["Cuvism³", 3.0, 12.2, 13.9, 16.7],
+  ["Diamond Dust", 5.0, 10.8, 15.3, 16.7],
+  ["Spasmodic", 8.2, 12.9, 15.5, 16.7],
+  ["Stasis", 5.0, 10.1, 15.3, 16.7],
+  ["Gungnir Fracture", 6.0, 11.5, 16.6, null],
+  ["夢の降る日に", 2.5, 9.8, 16.6, null],
+  ["ATHAZA", 8.6, 12.9, 15.7, 16.6],
+  ["Avataar ~Reincarnation of Kalpa~", 2.0, 8.2, 13.2, 16.6],
+  ["PANIC PARADISE", 6.5, 11.5, 15.5, 16.6],
+  ["PRAGMATISM -RESURRECTION-", 7.5, 12.9, 16.0, 16.6],
+  ["volcanic", 7.5, 12.1, 14.7, 16.6],
+  ["70 Minutes Fighters", 7.5, 12.5, 16.5, null],
+  ["Verrückt", 7.0, 12.7, 16.5, null],
+  ["Indelible Scar", 7.0, 11.5, 15.3, 16.5],
+  ["Inverted World", 5.5, 11.2, 15.5, 16.5],
+  ["Lyrith -迷宮リリス-", 5.0, 11.1, 16.1, 16.5],
+  ["Message", 3.0, 13.2, 15.6, 16.5],
+  ["CROSS†SOUL", 7.5, 12.6, 16.4, null],
+  ["KIZUNA Resolution", 8.0, 13.4, 16.4, null],
+  ["彩", 6.0, 12.5, 16.4, null],
+  ["Antithese", 4.5, 10.8, 15.4, 16.4],
+  ["Ark", 3.5, 9.5, 15.0, 16.4],
+  ["狂喜蘭舞", 7.0, 11.7, 14.3, 16.4],
+  ["Ad astra per aspera", 6.5, 12.1, 16.3, null],
+  ["Chronos Collapse - La Campanella", 4.5, 12.5, 16.3, null],
+  ["Fractured Angel", 4.0, 10.9, 16.3, null],
+  ["Bounded Quietude", 7.0, 7.5, 16.2, null],
+  ["Incyde", 7.0, 12.1, 16.2, null],
+  ["Retribution", 6.0, 11.6, 16.2, null],
+  ["Retribution ~ Cycle of Redemption ~", 6.0, 11.3, 16.2, null],
+  ["零號車輛", 7.5, 12.1, 16.2, null],
+  ["Ametrine", 6.0, 12.2, 15.0, 16.2],
+  ["S.A.T.E.L.L.I.T.E.", 5.0, 9.9, 14.3, 16.2],
+  ["Shadow", 6.5, 10.5, 14.6, 16.2],
+  ["Ποσειδών", 6.0, 8.8, 12.8, 16.2],
+  ["NO x", 4.5, 10.1, 16.1, null],
+  ["Non-Melodic Ragez (MUG Edit)", 5.5, 11.6, 16.1, null],
+  ["RESSiSTANCE", 6.5, 11.2, 16.1, null],
+  ["Cthugha", 6.0, 10.4, 16.0, 16.1],
+  ["Aleph-0", 3.5, 12.2, 16.0, null],
+  ["Chronostasis", 6.0, 10.7, 16.0, null],
+  ["GOODRAGE", 5.0, 8.5, 16.0, null],
+  ["c.s.q.n.", 5.0, 12.2, 15.9, null],
+  ["K.Moe (VIP)", 3.0, 8.4, 15.9, null],
+  ["Palescreen", 5.5, 12.3, 15.9, null],
+  ["ぱぴぷぴぷぴぱ", 5.0, 12.3, 15.9, null],
+  ["明鏡烈火", 6.0, 11.1, 15.9, null],
+  ["望影の方舟Six", 6.5, 11.9, 15.9, null],
+  ["白と黑のバケモノ", 4.0, 11.4, 15.9, null],
+  ["TECHNOPOLIS 2085", 5.0, 10.2, 14.1, 15.9],
+  ["After ZABANIYA (MUG Edit)", 5.0, 10.6, 15.8, null],
+  ["Alice in a xxxxxxxx", 5.0, 9.5, 15.8, null],
+  ["DevIAtiOn (short ver.)", 5.0, 11.1, 15.8, null],
+  ["G.V.N. (Glitter, Vomitus and Neon)", 5.0, 9.9, 15.8, null],
+  ["Kerberos", 5.5, 12.4, 15.8, null],
+  ["SIGMA", 5.0, 10.5, 15.8, null],
+  ["True Home, True World (Rework)", 5.0, 11.9, 15.8, null],
+  ["valor/starcross", 6.5, 12.7, 15.8, null],
+  ["百鬼֎夜行", 4.5, 10.1, 15.8, null],
+  ["Credits", 4.5, 10.4, 13.6, 15.8],
+  ["You are the Miserable", 6.0, 11.7, 14.1, 15.8],
+  ["a truth seeker -Communication with Utopia will be lost-", 6.5, 12.4, 15.7, null],
+  ["Compute It With Some Devilish Alcoholic Steampunk Engines", 5.5, 10.6, 15.7, null],
+  ["Evanescent", 6.5, 12.6, 15.7, null],
+  ["GOODFORTUNE", 7.5, 8.7, 15.7, null],
+  ["Horizon Blue", 6.5, 11.6, 15.7, null],
+  ["iL-Artifact", 5.5, 10.5, 15.7, null],
+  ["Poison AND÷OR Affection", 3.5, 9.9, 15.7, null],
+  ["Silence is Golden, Speech is Golden", 5.0, 9.3, 15.7, null],
+  ["インフェルノシティ", 4.5, 11.5, 15.7, null],
+  ["双重间谍 (Double Agent)", 4.5, 11.8, 15.7, null],
+  ["月詠に鳴る", 6.0, 11.4, 14.5, 15.7],
+  ["Another Me (KALPA Collaboration)", 5.0, 9.8, 15.6, null],
+  ["Concvssion", 6.0, 11.3, 15.6, null],
+  ["El Condor Pasa (Phigros Edit)", 6.5, 12.5, 15.6, null],
+  ["Feast远东之宴", 6.5, 12.1, 15.6, null],
+  ["Labyrinth in Kowloon: Walled World", 6.0, 11.4, 15.6, null],
+  ["Nhelv", 1.5, 12.0, 15.6, null],
+  ["opia", 5.5, 10.6, 15.6, null],
+  ["[NWAD]", 5.5, 9.2, 15.6, null],
+  ["Radiance", 3.5, 11.9, 14.1, 15.6],
+  ["Devastating History", 6.0, 11.8, 15.5, null],
+  ["Don't Never Around", 5.0, 11.3, 15.5, null],
+  ["NO ONE YES MAN", 7.0, 10.9, 15.5, null],
+  ["Swing Skip Drop", 4.5, 9.1, 15.5, null],
+  ["Upshift", 6.0, 10.8, 15.5, null],
+  ["千紫万紅", 4.5, 12.1, 15.5, null],
+  ["星拂云锦 feat. koi", 4.0, 9.0, 15.5, null],
+  ["蝎虎天体 -Lacertid-", 4.5, 10.8, 15.5, null],
+  ["青丘", 5.5, 10.5, 15.5, null],
+  ["Chronomia", 4.5, 11.1, 15.4, null],
+  ["Cleyera", 5.0, 11.0, 15.4, null],
+  ["energy trixxx", 5.0, 10.4, 15.4, null],
+  ["Protoflicker", 3.5, 9.7, 15.4, null],
+  ["Re：birth", 6.0, 12.0, 15.4, null],
+  ["RIPPER", 6.5, 11.7, 15.4, null],
+  ["尊師 ～The Guru～", 6.0, 11.6, 15.4, null],
+  ["雪降り、メリクリ", 4.5, 10.8, 15.4, null],
+  ["もぺもぺ", 2.0, 6.5, 11.1, 15.4],
+  ["After Dawn", 3.0, 10.4, 15.3, null],
+  ["Better Graphic Animation", 6.0, 11.1, 15.3, null],
+  ["Freaky Undulations ~Noble Knights of Tune~", 7.0, 10.9, 15.3, null],
+  ["Implexrough", 5.5, 10.2, 15.3, null],
+  ["Pixel Rebelz", 4.5, 9.7, 15.3, null],
+  ["Pont des souvenirs", 5.5, 10.7, 15.3, null],
+  ["Thrash force", 4.5, 10.7, 15.3, null],
+  ["暗夜苏醒 (REANIMATE)", 5.0, 12.8, 15.3, null],
+  ["Burn", 7.0, 11.2, 15.2, null],
+  ["Dance with Silence", 7.0, 10.9, 15.2, null],
+  ["Luminous Entities Lost Heart", 5.0, 10.7, 15.2, null],
+  ["OMG", 3.5, 8.6, 15.2, null],
+  ["On And On!!", 5.0, 9.6, 15.2, null],
+  ["Starduster", 5.5, 11.4, 15.2, null],
+  ["Temporal Shifting", 4.0, 11.5, 15.2, null],
+  ["聖夜讃歌", 4.5, 10.1, 15.2, null],
+  ["青芽", 5.0, 10.4, 15.2, null],
+  ["Crush BETA", 4.0, 10.5, 15.1, null],
+  ["Cryogenic", 5.0, 11.8, 15.1, null],
+  ["Doppelganger", 5.0, 9.0, 15.1, null],
+  ["Reimei", 6.5, 11.7, 15.1, null],
+  ["Schadenfreude", 4.5, 10.6, 15.1, null],
+  ["Sein", 5.0, 10.1, 15.1, null],
+  ["[PRAW]", 6.0, 10.6, 15.1, null],
+  ["大和撫子 -Wild Dances-", 5.5, 11.8, 15.1, null],
+  ["风屿", 5.5, 9.8, 14.0, 15.1],
+  ["Quantum Hyperspace", 6.0, 11.2, 15.0, null],
+  ["Triumph & Regret", 5.0, 10.3, 15.0, null],
+  ["Trojan", 5.5, 10.8, 15.0, null],
+  ["いざ、参ります", 3.5, 9.2, 15.0, null],
+  ["贝多芬祝福 (Beethoven Blessing)", 4.5, 10.3, 15.0, null],
+  ["Leave All Behind", 3.0, 8.9, 12.7, 15.0],
+  ["Bloom", 3.5, 11.2, 14.9, null],
+  ["Flutter Echo", 3.5, 9.8, 14.9, null],
+  ["FULi AUTO SHOOTER", 3.0, 9.0, 14.9, null],
+  ["GOODWORLD", 3.0, 11.4, 14.9, null],
+  ["life flashes before weeb eyes", 6.5, 11.9, 14.9, null],
+  ["mechanted", 3.0, 11.3, 14.9, null],
+  ["modulus", 4.5, 10.4, 14.9, null],
+  ["Xenophobia", 6.5, 12.6, 14.9, null],
+  ["月下缭乱", 4.5, 9.4, 14.9, null],
+  ["Break Over", 5.0, 11.5, 14.1, 14.9],
+  ["BRAIN HACKER", 4.5, 9.3, 14.8, null],
+  ["bye", 4.0, 9.1, 14.8, null],
+  ["Disorder", 6.0, 10.3, 14.8, null],
+  ["Eltaw", 7.0, 10.6, 14.8, null],
+  ["HAZARD", 4.5, 11.0, 14.8, null],
+  ["Ramification", 5.0, 10.4, 14.8, null],
+  ["The Mountain Eater", 5.5, 9.6, 14.8, null],
+  ["Xep+ion", 2.5, 9.8, 14.8, null],
+  ["幽世桔梗", 4.5, 10.1, 14.8, null],
+  ["混乱-Confusion", 4.0, 10.0, 14.8, null],
+  ["996", 4.0, 9.4, 14.7, null],
+  ["ABYSS MOTION 192.333", 4.0, 9.7, 14.7, null],
+  ["Alb", 3.5, 8.9, 14.7, null],
+  ["Artificial Existence", 3.5, 9.4, 14.7, null],
+  ["Cereris", 5.5, 10.9, 14.7, null],
+  ["micro.wav", 6.0, 10.5, 14.7, null],
+  ["Nick of Time", 6.0, 9.3, 14.7, null],
+  ["Random", 5.5, 12.2, 14.7, null],
+  ["Secret Illumination", 5.0, 10.2, 14.7, null],
+  ["黄金之城 (GOLD TOWN)", 2.0, 10.2, 14.7, null],
+  ["Believe Light (feat. 果丸哒呦)", 2.5, 8.9, 14.6, null],
+  ["Brave Notes", 5.5, 11.4, 14.6, null],
+  ["Frozen Heart", 5.0, 10.6, 14.6, null],
+  ["FULi AUTO BUSTER", 3.5, 9.7, 14.6, null],
+  ["Hardcore Kwaya", 4.5, 8.4, 14.6, null],
+  ["inferior", 7.0, 7.5, 14.6, null],
+  ["Manifold Hypothesis", 4.0, 9.1, 14.6, null],
+  ["Shine After", 4.0, 9.7, 14.6, null],
+  ["So laggy! (feat. Uzumaki)", 5.0, 9.5, 14.6, null],
+  ["ρars/ey", 4.0, 11.7, 14.6, null],
+  ["A journey to the moonlight", 4.5, 10.7, 14.5, null],
+  ["Break Through The Barrier", 5.5, 9.5, 14.5, null],
+  ["Cervelle Connexion", 5.0, 11.3, 14.5, null],
+  ["DataErr0r", 6.0, 11.8, 14.5, null],
+  ["Fixations Toward the Stars", 3.5, 10.9, 14.5, null],
+  ["GOODBOUNCE", 7.5, 11.9, 14.5, null],
+  ["Luminescence", 5.5, 11.0, 14.5, null],
+  ["Originally", 1.0, 9.3, 14.5, null],
+  ["ジングルベル(Jingle Bell)", 4.5, 8.5, 14.5, null],
+  ["彼方へ、名もなき海辺より", 3.5, 8.1, 14.5, null],
+  ["000 -Ain Soph Aur-", 2.5, 8.4, 14.4, null],
+  ["About The Universe", 4.5, 9.7, 14.4, null],
+  ["Cipher : /2&//<|0", 5.0, 10.3, 14.4, null],
+  ["Cristalisia", 4.0, 10.4, 14.4, null],
+  ["Dead Soul", 4.5, 12.3, 14.4, null],
+  ["ENERGY SYNERGY MATRIX", 5.5, 11.5, 14.4, null],
+  ["Luminescent", 5.5, 10.5, 14.4, null],
+  ["Magenta Potion", 6.5, 11.3, 14.4, null],
+  ["Resolver", 3.0, 8.4, 14.4, null],
+  ["Re_Nascence (Psystyle Ver.)", 5.5, 11.7, 14.4, null],
+  ["Spotlight", 4.5, 9.9, 14.4, null],
+  ["Find_Me", 5.5, 10.5, 14.3, null],
+  ["GOODTEK", 5.0, 10.0, 14.3, null],
+  ["Komplexe", 4.0, 9.6, 14.3, null],
+  ["MOBILYS", 5.5, 9.3, 14.3, null],
+  ["NightTheater", 4.0, 10.6, 14.3, null],
+  ["Now Is The Time, Do It", 4.5, 11.2, 14.3, null],
+  ["ストレイソウル・アラウンド", 6.0, 9.8, 14.3, null],
+  ["重生", 4.5, 8.8, 14.3, null],
+  ["Drop It", 4.0, 9.2, 14.2, null],
+  ["End Me", 5.5, 7.5, 14.2, null],
+  ["Future Mind", 4.5, 11.0, 14.2, null],
+  ["Helios", 5.5, 9.1, 14.2, null],
+  ["Kirakira Noel Story!!", 4.0, 10.2, 14.2, null],
+  ["Parallel Retrogression (Game Ver.)", 7.0, 10.9, 14.2, null],
+  ["Rainy Season", 5.5, 10.7, 14.2, null],
+  ["Träne", 1.5, 7.0, 14.2, null],
+  ["Xenolith", 4.0, 8.5, 14.2, null],
+  ["アンビバレンス", 3.5, 8.7, 14.2, null],
+  ["Apocalyptic", 3.0, 10.4, 14.1, null],
+  ["El último baile", 4.5, 9.5, 14.1, null],
+  ["Final Step!", 5.5, 11.0, 14.1, null],
+  ["Get Back", 6.5, 10.7, 14.1, null],
+  ["君往何处 (Quo Vadis)", 4.0, 8.6, 14.1, null],
+  ["Khronostasis Katharsis", 6.0, 11.8, 14.0, null],
+  ["Speed Up!", 4.5, 10.3, 14.0, null],
+  ["The Chariot ~REVIIVAL~", 5.0, 9.0, 14.0, null],
+  ["XING", 5.5, 10.8, 14.0, null],
+  ["雪降り ~雪が降っている~", 1.5, 7.5, 12.0, 14.0],
+  ["Chronologika", 3.5, 9.8, 13.9, null],
+  ["Infinity Heaven", 3.0, 8.4, 13.9, null],
+  ["MARENOL", 2.0, 10.3, 13.9, null],
+  ["Unorthodox Thoughts", 5.5, 12.0, 13.9, null],
+  ["Wavetapper", 6.0, 9.4, 13.9, null],
+  ["最高傑作", 4.5, 9.3, 13.9, null],
+  ["Bonus Time", 3.5, 9.3, 13.8, null],
+  ["Class Memories", 6.0, 10.8, 13.8, null],
+  ["Demonkin", 4.5, 9.2, 13.8, null],
+  ["Get Ready!!", 6.0, 10.7, 13.8, null],
+  ["Grimheart", 3.0, 8.9, 13.8, null],
+  ["Realms", 3.5, 10.2, 13.8, null],
+  ["开心病", 7.0, 11.9, 13.8, null],
+  ["心之所向", 4.0, 8.2, 13.8, null],
+  ["Comet", 3.0, 10.5, 13.7, null],
+  ["Crave Wave", 2.5, 8.0, 13.7, null],
+  ["Devotion", 4.5, 9.6, 13.7, null],
+  ["Dlyrotz", 4.0, 9.1, 13.7, null],
+  ["Journey with You", 5.0, 10.0, 13.7, null],
+  ["Orthodox", 4.5, 8.5, 13.7, null],
+  ["Äventyr", 3.5, 9.9, 13.7, null],
+  ["宇宙残骸少女 (Cosmic Dusty Girl)", 6.0, 10.2, 13.7, null],
+  ["華灯爱", 6.0, 10.6, 13.7, null],
+  ["Another Me (Rising Sun Traxx Collaboration)", 5.5, 9.3, 13.6, null],
+  ["cryout", 3.5, 9.9, 13.6, null],
+  ["Dreamland", 7.0, 10.3, 13.6, null],
+  ["The Whole Rest", 5.0, 9.9, 13.6, null],
+  ["Time to Night Sky (feat. Lee Yu Jin)", 3.0, 10.1, 13.6, null],
+  ["WATER", 4.5, 9.5, 13.6, null],
+  ["下一秒", 4.0, 8.5, 13.6, null],
+  ["Apocalypse", 4.0, 8.6, 13.5, null],
+  ["Bitterblossom", 2.5, 9.9, 13.5, null],
+  ["Eternal Snow", 4.0, 9.6, 13.5, null],
+  ["I Must Say No", 1.5, 9.2, 13.5, null],
+  ["Locomotive", 4.0, 9.7, 13.5, null],
+  ["With You", 3.5, 9.1, 13.5, null],
+  ["ニライカナイ (NiraicA_nai Mix)", 3.0, 8.3, 13.5, null],
+  ["神話", 4.0, 8.7, 13.5, null],
+  ["-SURREALISM-", 5.0, 9.4, 13.4, null],
+  ["Diamond Eyes", 3.5, 6.5, 13.4, null],
+  ["JunXion Between Life And Death(VIP Mix)", 3.0, 8.7, 13.4, null],
+  ["Snow Desert", 5.0, 10.3, 13.4, null],
+  ["今天不是明天", 2.5, 8.3, 13.4, null],
+  ["心の記憶", 3.5, 9.1, 13.4, null],
+  ["盏茗", 1.5, 4.5, 13.4, null],
+  ["dB doll", null, 1.5, 3.5, 13.4],
+  ["Another Round", 2.5, 9.6, 13.3, null],
+  ["Aphasia", 4.0, 8.8, 13.3, null],
+  ["Aphrodite's Child (short ver.)", 3.5, 8.1, 13.3, null],
+  ["Broken Sky", 3.0, 8.6, 13.3, null],
+  ["Winter ↑cube↓", 3.5, 8.2, 13.3, null],
+  ["Bougainvillea", 4.0, 8.3, 13.2, null],
+  ["Electron", 3.5, 9.4, 13.2, null],
+  ["Engine x Start!! (melody mix)", 2.5, 8.3, 13.2, null],
+  ["Shelter", 3.5, 8.8, 13.2, null],
+  ["亂★舞", 2.0, 7.5, 13.2, null],
+  ["Miracle Forest (VIP Mix)", 3.0, 7.5, 13.1, null],
+  ["NYA!!! (Phigros ver.)", 2.0, 8.6, 13.1, null],
+  ["Rubbish Sorting", 3.5, 9.4, 13.1, null],
+  ["萤火虫の怨", 4.0, 9.8, 13.1, null],
+  ["Khalid", 4.0, 8.2, 13.0, null],
+  ["万吨匿名信", 4.5, 9.5, 13.0, null],
+  ["桜樹街道", 3.5, 8.1, 13.0, null],
+  ["游园地", 2.5, 7.5, 13.0, null],
+  ["HumaN", 3.0, 8.0, 12.9, null],
+  ["Rainy Heart", 4.0, 9.4, 12.9, null],
+  ["Sparkle New Life", 4.0, 9.2, 12.8, null],
+  ["云女孩", 2.0, 8.9, 12.8, null],
+  ["Eradication Catastrophe", 3.5, 7.5, 12.7, null],
+  ["-Arkhei-", 7.5, 8.8, 12.6, null],
+  ["Colorful Days♪", 5.0, 7.0, 12.6, null],
+  ["Glaciaxion", 1.0, 6.5, 12.6, null],
+  ["Clock Paradox", 2.0, 6.0, 12.5, null],
+  ["インマイマインド", 1.5, 9.2, 12.5, null],
+  ["Next Time", 6.0, 8.7, 12.4, null],
+  ["Snow Dance", 4.0, 8.3, 12.4, null],
+  ["光", 2.0, 7.5, 12.4, null],
+  ["Le temps perdu", 4.0, 9.0, 12.3, null],
+  ["Sultan Rage", 4.0, 7.0, 12.2, null],
+  ["Demiurge", 1.5, 7.5, 11.8, null],
+  ["Initialize", 2.5, 9.2, 11.6, null],
+  ["Dash", 2.5, 5.5, 9.7, null],
+  ["瓷岁", 2.0, 6.5, 7.0, null]
+];
+
+const DIFF_INDEX = { EZ: 1, HD: 2, IN: 3, AT: 4 };
+const DIFF_COLORS = {
+  EZ: "#10b981",
+  HD: "#3b82f6",
+  IN: "#ef4444",
+  AT: "#a855f7",
+  CUSTOM: "#64748b"
+};
+const STORAGE_KEY = "phigros_rks_records_v402";
+const ART_STORAGE_KEY = "phigros_rks_jackets_v1";
+const PREFS_STORAGE_KEY = "phigros_rks_prefs_v1";
+
+// 內建線上曲繪來源（Phigros 社群開源曲繪資源庫，支援 CORS）
+const REMOTE_INFO_URLS = [
+  "https://cdn.jsdelivr.net/gh/7aGiven/Phigros_Resource@info/info.tsv",
+  "https://raw.githubusercontent.com/7aGiven/Phigros_Resource/info/info.tsv"
+];
+
+let records = [];
+let jacketMap = {}; // 手動覆蓋的本機曲繪 { [songName]: dataUrl }
+let prefs = { playerName: "Phigros Player", artUrlTemplate: "" };
+
+// 線上曲繪索引快取
+let remoteEntries = []; // [{ id, name, composer, norm }]
+let remoteReady = false;
+const resolvedIdCache = new Map(); // songName -> songId | null
+const remoteImgCache = new Map();  // songName -> HTMLImageElement
+
+let selectedDiff = "";
+let selectedIntConst = null;
+let selectedSongName = "";
+let selectedExactConst = null;
+let activeDrawer = null;
+let pendingSingleArtSong = null;
+let lastB30DataUrl = "";
+
+// 繁簡與全半形標準化，提高開源曲名比對命中率
+const TRAD_TO_SIMP = {
+  "號":"号","車":"车","輛":"辆","雙":"双","間":"间","諜":"谍","遠":"远","東":"东",
+  "風":"风","嶼":"屿","亂":"乱","萬":"万","華":"华","燈":"灯","愛":"爱","熒":"荧",
+  "蟲":"虫","雲":"云","歲":"岁","櫻":"樱","樹":"树","園":"园","開":"开","殘":"残",
+  "黃":"黄","點":"点","夢":"梦","終":"终","聖":"圣","讚":"赞","撫":"抚","歸":"归",
+  "貝":"贝","無":"无","盡":"尽","樂":"乐","時":"时","國":"国","靈":"灵","龍":"龙",
+  "劍":"剑","黒":"黑","廣":"广","戰":"战","書":"书","畫":"画","電":"电","線":"线",
+  "記":"记","憶":"忆","來":"来","紅":"红","藍":"蓝","綠":"绿","銀":"银","鐵":"铁",
+  "鏡":"镜","飛":"飞","鳥":"鸟","魚":"鱼","鳴":"鸣","聲":"声","聽":"听","見":"见",
+  "覺":"觉","語":"语","話":"话","說":"说","讀":"读","寫":"写","實":"实","與":"与",
+  "為":"为","從":"从","對":"对","將":"将","當":"当","發":"发","過":"过","進":"进",
+  "還":"还","這":"这","個":"个","們":"们","裡":"里","後":"后","會":"会","學":"学",
+  "體":"体","頭":"头","邊":"边","門":"门","關":"关","問":"问","題":"题","難":"难",
+  "離":"离","響":"响","頁":"页","頂":"顶","項":"项","順":"顺","須":"须","領":"领",
+  "顆":"颗","額":"额","顏":"颜","願":"愿","類":"类","顧":"顾","顯":"显","飄":"飘",
+  "飲":"饮","飯":"饭","飾":"饰","館":"馆","馬":"马","驅":"驱","驗":"验","驚":"惊",
+  "髮":"发","鬥":"斗","鬧":"闹","鮮":"鲜","鳳":"凤","麗":"丽","麥":"麦","黨":"党",
+  "齊":"齐","齒":"齿","齡":"龄","龜":"龟","蘇":"苏","醒":"醒","盞":"盏","傑":"杰",
+  "唄":"呗","詠":"咏","繚":"缭","蠍":"蝎","錦":"锦","噸":"吨","遊":"游","螢":"萤",
+  "謳":"讴","讃":"赞"
+};
+
+function normalizeSongTitle(str) {
+  let s = String(str || "");
+  s = s.replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+  s = s.replace(/\u3000/g, " ");
+  s = s.split("").map(ch => TRAD_TO_SIMP[ch] || ch).join("");
+  return s.toLowerCase().replace(/[\s\-_~～()（）\[\]【】:'".,!?！？：·・/\\+†֎★♪↑↓÷]/g, "");
+}
+
+function resolveRemoteSongId(songName) {
+  if (!remoteEntries.length) return null;
+  if (resolvedIdCache.has(songName)) return resolvedIdCache.get(songName);
+
+  const lower = songName.trim().toLowerCase();
+  const norm = normalizeSongTitle(songName);
+
+  if (lower.startsWith("another me")) {
+    const isKalpa = lower.includes("kalpa");
+    const isRst = lower.includes("rising sun");
+    const hit = remoteEntries.find(e => {
+      if (e.norm !== "anotherme") return false;
+      const idLow = e.id.toLowerCase();
+      if (isKalpa) return idLow.includes("kalpa") || idLow.includes("neutralmoon");
+      if (isRst) return idLow.includes("daan") || idLow.includes("rst") || !idLow.includes("neutralmoon");
+      return true;
+    });
+    if (hit) {
+      resolvedIdCache.set(songName, hit.id);
+      return hit.id;
+    }
+  }
+
+  let match = remoteEntries.find(e => e.name.trim().toLowerCase() === lower);
+  if (!match) match = remoteEntries.find(e => e.norm === norm);
+  if (!match) {
+    const noParen = normalizeSongTitle(songName.replace(/\([^)]*\)|（[^）]*）/g, ""));
+    if (noParen.length >= 2) {
+      match = remoteEntries.find(e => e.norm === noParen || normalizeSongTitle(e.name.replace(/\([^)]*\)|（[^）]*）/g, "")) === noParen);
+    }
+  }
+  if (!match && norm.length >= 5) {
+    match = remoteEntries.find(e => e.norm.length >= 5 && (e.norm.includes(norm) || norm.includes(e.norm)));
+  }
+
+  const foundId = match ? match.id : null;
+  resolvedIdCache.set(songName, foundId);
+  return foundId;
+}
+
+function getCandidateJacketUrls(songName) {
+  if (jacketMap[songName]) {
+    return [{ src: jacketMap[songName], isRemote: false }];
+  }
+
+  const id = resolveRemoteSongId(songName);
+  const customTpl = (prefs.artUrlTemplate || "").trim();
+
+  if (customTpl) {
+    const urls = [];
+    if (customTpl.includes("{id}") && id) {
+      urls.push({ src: customTpl.replace(/\{id\}/g, encodeURIComponent(id)), isRemote: true });
+    }
+    if (customTpl.includes("{song}")) {
+      urls.push({ src: customTpl.replace(/\{song\}/g, encodeURIComponent(songName)), isRemote: true });
+    }
+    if (urls.length > 0) return urls;
+  }
+
+  if (id) {
+    const encId = encodeURIComponent(id);
+    return [
+      { src: `https://cdn.jsdelivr.net/gh/7aGiven/Phigros_Resource@illustrationLowRes/${encId}.png`, isRemote: true },
+      { src: `https://raw.githubusercontent.com/7aGiven/Phigros_Resource/illustrationLowRes/${encId}.png`, isRemote: true },
+      { src: `https://cdn.jsdelivr.net/gh/7aGiven/Phigros_Resource@illustration/${encId}.png`, isRemote: true }
+    ];
+  }
+
+  return [];
+}
+
+async function initRemoteJacketIndex(showFeedback = false) {
+  const pill = document.getElementById("cdn-status-pill");
+  pill.className = "cdn-pill";
+  pill.textContent = "線上曲繪庫連線中...";
+
+  for (const url of REMOTE_INFO_URLS) {
+    try {
+      const res = await fetch(url, { cache: "force-cache" });
+      if (!res.ok) continue;
+      const text = await res.text();
+      const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+      const parsed = [];
+      for (const line of lines) {
+        const cols = line.split("\t");
+        if (cols.length >= 2 && cols[0] && cols[1]) {
+          parsed.push({
+            id: cols[0].trim(),
+            name: cols[1].trim(),
+            composer: (cols[2] || "").trim(),
+            norm: normalizeSongTitle(cols[1])
+          });
+        }
+      }
+      if (parsed.length > 50) {
+        remoteEntries = parsed;
+        remoteReady = true;
+        resolvedIdCache.clear();
+        pill.className = "cdn-pill ok";
+        pill.textContent = `線上曲繪已就緒 (${parsed.length} 首)`;
+        renderAll();
+        if (showFeedback) showToast(`線上曲繪庫連線成功（共 ${parsed.length} 首曲目索引）`);
+        return true;
+      }
+    } catch (err) {}
+  }
+
+  remoteReady = false;
+  pill.className = "cdn-pill err";
+  pill.textContent = "線上曲繪連線失敗 (可改點縮圖上傳)";
+  if (showFeedback) showToast("無法連線至開源曲繪庫，請檢查網路或改點卡片縮圖手動上傳。", true);
+  return false;
+}
+
+// 狀態讀寫（雙重自動存檔：localStorage + IndexedDB）
+const IDB_NAME = "phigros_rks_db_v402";
+const IDB_STORE = "kv";
+
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error("NoIndexedDB"));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbSet(key, val) {
+  try {
+    const db = await openIDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function idbGet(key) {
+  try {
+    const db = await openIDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) {
+    return undefined;
+  }
+}
+
+function loadAllState() {
+  let recordsLoadedFromLS = false;
+  let prefsLoadedFromLS = false;
+
+  try {
+    const r = localStorage.getItem(STORAGE_KEY);
+    if (r) {
+      const parsed = JSON.parse(r);
+      if (Array.isArray(parsed)) {
+        records = parsed;
+        recordsLoadedFromLS = parsed.length > 0;
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const a = localStorage.getItem(ART_STORAGE_KEY);
+    if (a) jacketMap = JSON.parse(a) || {};
+  } catch (e) {}
+
+  try {
+    const p = localStorage.getItem(PREFS_STORAGE_KEY);
+    if (p) {
+      prefs = { ...prefs, ...JSON.parse(p) };
+      prefsLoadedFromLS = true;
+    }
+  } catch (e) {}
+
+  (async () => {
+    let needRender = false;
+    if (!recordsLoadedFromLS) {
+      const dbRecords = await idbGet(STORAGE_KEY);
+      if (Array.isArray(dbRecords) && dbRecords.length > 0 && records.length === 0) {
+        records = dbRecords;
+        needRender = true;
+      }
+    }
+    if (Object.keys(jacketMap).length === 0) {
+      const dbArt = await idbGet(ART_STORAGE_KEY);
+      if (dbArt && typeof dbArt === "object" && Object.keys(dbArt).length > 0) {
+        jacketMap = dbArt;
+        needRender = true;
+      }
+    }
+    if (!prefsLoadedFromLS) {
+      const dbPrefs = await idbGet(PREFS_STORAGE_KEY);
+      if (dbPrefs && typeof dbPrefs === "object") {
+        prefs = { ...prefs, ...dbPrefs };
+        if (typeof playerNameInput !== "undefined") playerNameInput.value = prefs.playerName || "Phigros Player";
+        if (typeof artUrlTemplateInput !== "undefined") artUrlTemplateInput.value = prefs.artUrlTemplate || "";
+      }
+    }
+    if (needRender) {
+      updateArtCountUI();
+      renderAll();
+    }
+  })();
+}
+
+function saveRecords() {
+  const dataStr = JSON.stringify(records);
+  try {
+    localStorage.setItem(STORAGE_KEY, dataStr);
+  } catch (e) {
+    try {
+      localStorage.removeItem(ART_STORAGE_KEY);
+      localStorage.setItem(STORAGE_KEY, dataStr);
+    } catch (e2) {
+      showToast(`自動存檔失敗（${e2.name}），請確認瀏覽器未封鎖網站資料且未開無痕模式。`, true);
+    }
+  }
+  idbSet(STORAGE_KEY, records);
+}
+
+function saveJackets() {
+  idbSet(ART_STORAGE_KEY, jacketMap);
+  try {
+    const str = JSON.stringify(jacketMap);
+    if (str.length < 1500000) {
+      localStorage.setItem(ART_STORAGE_KEY, str);
+    } else {
+      localStorage.removeItem(ART_STORAGE_KEY);
+    }
+  } catch (e) {}
+  updateArtCountUI();
+  return true;
+}
+
+function savePrefs() {
+  try { localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs)); } catch (e) {}
+  idbSet(PREFS_STORAGE_KEY, prefs);
+}
+
+window.addEventListener("pagehide", () => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) {}
+});
+
+function calcSingleRating(constant, acc) {
+  if (isNaN(constant) || isNaN(acc) || acc < 70) return 0;
+  if (acc >= 100) return constant;
+  return Math.pow((acc - 55) / 45, 2) * constant;
+}
+
+// DOM 參照
+const btnDiff = document.getElementById("btn-diff");
+const btnDiffText = document.getElementById("btn-diff-text");
+const btnConst = document.getElementById("btn-const");
+const btnConstText = document.getElementById("btn-const-text");
+const btnSong = document.getElementById("btn-song");
+const btnSongText = document.getElementById("btn-song-text");
+
+const customConstInput = document.getElementById("custom-const");
+const customSongInput = document.getElementById("custom-song");
+const accInput = document.getElementById("acc-input");
+const confirmBtn = document.getElementById("confirm-btn");
+const liveRatingEl = document.getElementById("live-rating");
+const livePhiBadge = document.getElementById("live-phi-badge");
+
+const drawer = document.getElementById("inline-drawer");
+const drawerTitle = document.getElementById("drawer-title");
+const drawerBody = document.getElementById("drawer-body");
+const drawerSearchWrap = document.getElementById("drawer-search-wrap");
+const drawerSearchInput = document.getElementById("drawer-search-input");
+
+const b30Panel = document.getElementById("b30-panel");
+const playerNameInput = document.getElementById("player-name-input");
+const artUrlTemplateInput = document.getElementById("art-url-template");
+const b30PreviewImg = document.getElementById("b30-preview-img");
+const b30Status = document.getElementById("b30-status");
+const singleArtInput = document.getElementById("single-art-input");
+
+function showToast(msg, isWarn = false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = `toast show ${isWarn ? "warn" : ""}`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function updateArtCountUI() {
+  const cnt = Object.keys(jacketMap).length;
+  const modeText = (prefs.artUrlTemplate || "").trim() ? "自訂圖床範本" : "線上曲繪自動模式";
+  document.getElementById("b30-art-count").textContent = `${modeText}｜手動覆蓋曲繪：${cnt} 張`;
+}
+
+// --------------------------------------------------
+// 抽屜式難度 / 定數 / 歌曲選擇器
+// --------------------------------------------------
+function updateTriggerStates() {
+  btnDiff.classList.toggle("active", activeDrawer === "DIFF");
+  btnConst.classList.toggle("active", activeDrawer === "CONST");
+  btnSong.classList.toggle("active", activeDrawer === "SONG");
+}
+
+function closeDrawer() {
+  activeDrawer = null;
+  drawer.classList.remove("open");
+  drawerSearchWrap.style.display = "none";
+  drawerSearchInput.value = "";
+  updateTriggerStates();
+}
+
+document.getElementById("drawer-close-btn").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && activeDrawer) closeDrawer(); });
+
+function openDiffDrawer() {
+  if (activeDrawer === "DIFF") { closeDrawer(); return; }
+  activeDrawer = "DIFF";
+  updateTriggerStates();
+  drawerTitle.textContent = "1. 請選擇難度";
+  drawerSearchWrap.style.display = "none";
+  drawerBody.innerHTML = `
+    <div class="diff-options-grid">
+      <button type="button" class="diff-choice-btn choice-AT" data-diff="AT"><span>AT</span><small>Another</small></button>
+      <button type="button" class="diff-choice-btn choice-IN" data-diff="IN"><span>IN</span><small>Insane</small></button>
+      <button type="button" class="diff-choice-btn choice-HD" data-diff="HD"><span>HD</span><small>Hard</small></button>
+      <button type="button" class="diff-choice-btn choice-EZ" data-diff="EZ"><span>EZ</span><small>Easy</small></button>
+      <button type="button" class="diff-choice-btn choice-CUSTOM" data-diff="CUSTOM"><span>自訂曲目</span><small>手動輸入</small></button>
+    </div>
+  `;
+  drawerBody.querySelectorAll(".diff-choice-btn").forEach(btn => {
+    btn.addEventListener("click", () => selectDifficulty(btn.dataset.diff));
+  });
+  drawer.classList.add("open");
+}
+btnDiff.addEventListener("click", openDiffDrawer);
+
+function selectDifficulty(diff) {
+  selectedDiff = diff;
+  selectedIntConst = null;
+  selectedSongName = "";
+  selectedExactConst = null;
+
+  if (diff === "CUSTOM") {
+    btnDiffText.innerHTML = `<span class="diff-pill diff-CUSTOM">自訂</span> 手動輸入`;
+    btnConst.style.display = "none";
+    btnSong.style.display = "none";
+    customConstInput.style.display = "block";
+    customSongInput.style.display = "block";
+    closeDrawer();
+    customConstInput.focus();
+  } else {
+    btnDiffText.innerHTML = `<span class="diff-pill diff-${diff}">${diff}</span> 難度`;
+    btnConst.style.display = "flex";
+    btnSong.style.display = "flex";
+    customConstInput.style.display = "none";
+    customSongInput.style.display = "none";
+    btnConst.disabled = false;
+    btnConstText.textContent = "點擊選擇定數 (個位)";
+    btnSong.disabled = true;
+    btnSongText.textContent = "請先選擇定數";
+    openConstDrawer(true);
+  }
+  updateLivePreview();
+}
+
+function openConstDrawer(forceOpen = false) {
+  if (!selectedDiff || selectedDiff === "CUSTOM") return;
+  if (!forceOpen && activeDrawer === "CONST") { closeDrawer(); return; }
+  activeDrawer = "CONST";
+  updateTriggerStates();
+
+  const idx = DIFF_INDEX[selectedDiff];
+  const groupCount = new Map();
+  SONG_DB.forEach(row => {
+    const exact = row[idx];
+    if (exact !== null && exact !== undefined) {
+      const intVal = Math.floor(exact);
+      groupCount.set(intVal, (groupCount.get(intVal) || 0) + 1);
+    }
+  });
+  const sortedInts = Array.from(groupCount.keys()).sort((a, b) => b - a);
+
+  drawerTitle.textContent = `2. 請選擇 ${selectedDiff} 難度的定數（個位）`;
+  drawerSearchWrap.style.display = "none";
+  drawerBody.innerHTML = `
+    <div class="const-options-grid">
+      ${sortedInts.map(intVal => `
+        <button type="button" class="const-choice-btn" data-int="${intVal}">
+          <span class="lv-num">${intVal}</span>
+          <span class="lv-sub">${intVal}.0~${intVal}.9 (${groupCount.get(intVal)}首)</span>
+        </button>
+      `).join("")}
+    </div>
+  `;
+  drawerBody.querySelectorAll(".const-choice-btn").forEach(btn => {
+    btn.addEventListener("click", () => selectIntConstant(parseInt(btn.dataset.int, 10)));
+  });
+  drawer.classList.add("open");
+}
+btnConst.addEventListener("click", () => openConstDrawer(false));
+
+function selectIntConstant(intVal) {
+  selectedIntConst = intVal;
+  selectedSongName = "";
+  selectedExactConst = null;
+  btnConstText.textContent = `定數 ${intVal} (${intVal}.0~${intVal}.9)`;
+  btnSong.disabled = false;
+  btnSongText.textContent = "點擊選擇歌曲";
+  updateLivePreview();
+  openSongDrawer(true);
+}
+
+function openSongDrawer(forceOpen = false) {
+  if (!selectedDiff || selectedIntConst === null) return;
+  if (!forceOpen && activeDrawer === "SONG") { closeDrawer(); return; }
+  activeDrawer = "SONG";
+  updateTriggerStates();
+
+  const idx = DIFF_INDEX[selectedDiff];
+  const matched = SONG_DB
+    .filter(row => row[idx] !== null && Math.floor(row[idx]) === selectedIntConst)
+    .map(row => ({ name: row[0], exact: row[idx] }))
+    .sort((a, b) => b.exact - a.exact);
+
+  drawerTitle.textContent = `3. 請選擇歌曲（${selectedDiff} 定數 ${selectedIntConst}.0~${selectedIntConst}.9）`;
+  drawerSearchWrap.style.display = "block";
+  drawerSearchInput.value = "";
+
+  function renderSongChoices(keyword = "") {
+    const kw = keyword.trim().toLowerCase();
+    const filtered = kw ? matched.filter(item => item.name.toLowerCase().includes(kw)) : matched;
+    if (filtered.length === 0) {
+      drawerBody.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;">找不到符合「${escapeHtml(keyword)}」的歌曲</div>`;
+      return;
+    }
+    drawerBody.innerHTML = `
+      <div class="song-options-list">
+        ${filtered.map(item => `
+          <button type="button" class="song-choice-btn" data-name="${escapeHtml(item.name)}" data-exact="${item.exact}">
+            <span class="song-choice-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+            <span class="song-choice-const">${item.exact.toFixed(1)}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+    drawerBody.querySelectorAll(".song-choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => selectSong(btn.dataset.name, parseFloat(btn.dataset.exact)));
+    });
+  }
+
+  renderSongChoices();
+  drawerSearchInput.oninput = () => renderSongChoices(drawerSearchInput.value);
+  drawer.classList.add("open");
+}
+btnSong.addEventListener("click", () => openSongDrawer(false));
+
+function selectSong(name, exactConst) {
+  selectedSongName = name;
+  selectedExactConst = exactConst;
+  btnSongText.textContent = `${name} (${exactConst.toFixed(1)})`;
+  closeDrawer();
+  updateLivePreview();
+  accInput.focus();
+}
+
+// --------------------------------------------------
+// 成績計算與管理
+// --------------------------------------------------
+function getCurrentFormValues() {
+  if (selectedDiff === "CUSTOM") {
+    return {
+      diff: "CUSTOM",
+      constant: parseFloat(customConstInput.value),
+      song: customSongInput.value.trim(),
+      acc: parseFloat(accInput.value)
+    };
+  }
+  return {
+    diff: selectedDiff,
+    constant: selectedExactConst,
+    song: selectedSongName,
+    acc: parseFloat(accInput.value)
+  };
+}
+
+function updateLivePreview() {
+  const { constant, acc } = getCurrentFormValues();
+  if (constant !== null && !isNaN(constant) && !isNaN(acc) && acc >= 0 && acc <= 100) {
+    const r = calcSingleRating(constant, acc);
+    liveRatingEl.textContent = r.toFixed(4);
+    livePhiBadge.style.display = Math.abs(acc - 100) < 0.0001 ? "inline-block" : "none";
+  } else {
+    liveRatingEl.textContent = "0.0000";
+    livePhiBadge.style.display = "none";
+  }
+}
+
+accInput.addEventListener("input", updateLivePreview);
+customConstInput.addEventListener("input", updateLivePreview);
+accInput.addEventListener("keydown", (e) => { if (e.key === "Enter") confirmBtn.click(); });
+
+confirmBtn.addEventListener("click", () => {
+  const { diff, constant, song, acc } = getCurrentFormValues();
+  if (!diff) return showToast("請先點擊「1. 難度」選擇難度！", true);
+  if (constant === null || isNaN(constant) || constant <= 0) return showToast("請先完成「2. 定數」選擇！", true);
+  if (!song) return showToast("請先完成「3. 歌曲」選擇！", true);
+  if (isNaN(acc) || acc < 0 || acc > 100) return showToast("請輸入 0 ~ 100 之間的 ACC！", true);
+
+  const cleanAcc = Math.round(acc * 100) / 100;
+  const rating = calcSingleRating(constant, cleanAcc);
+  const id = `${song}__${diff}`;
+
+  const existingIdx = records.findIndex(r => r.id === id);
+  const entry = { id, song, diff, constant, acc: cleanAcc, rating, updatedAt: Date.now() };
+
+  if (existingIdx !== -1) {
+    records[existingIdx] = entry;
+    showToast(`已更新《${song}》[${diff}]：Rating ${rating.toFixed(4)}`);
+  } else {
+    records.push(entry);
+    showToast(`已新增《${song}》[${diff}]：Rating ${rating.toFixed(4)}`);
+  }
+
+  saveRecords();
+  renderAll();
+  accInput.value = "";
+  updateLivePreview();
+});
+
+function deleteRecord(id) {
+  const target = records.find(r => r.id === id);
+  records = records.filter(r => r.id !== id);
+  saveRecords();
+  renderAll();
+  if (target) showToast(`已移除《${target.song}》[${target.diff}]`);
+}
+
+function getB30Data() {
+  const phiList = records
+    .filter(r => Math.abs(r.acc - 100) < 0.0001)
+    .sort((a, b) => b.constant - a.constant || b.updatedAt - a.updatedAt);
+  const p3 = phiList.slice(0, 3);
+
+  const sortedByRating = [...records].sort((a, b) =>
+    b.rating - a.rating || b.constant - a.constant || b.acc - a.acc
+  );
+  const b27 = sortedByRating.slice(0, 27);
+  const overflow = sortedByRating.slice(27);
+
+  const p3Sum = p3.reduce((sum, item) => sum + item.constant, 0);
+  const b27Sum = b27.reduce((sum, item) => sum + item.rating, 0);
+  const exactRks = (p3Sum + b27Sum) / 30;
+
+  return { p3, b27, overflow, p3Sum, b27Sum, exactRks };
+}
+
+function renderAll() {
+  const { p3, b27, overflow, p3Sum, b27Sum, exactRks } = getB30Data();
+
+  document.getElementById("total-rks").textContent = exactRks.toFixed(2);
+  document.getElementById("exact-rks").textContent = exactRks.toFixed(4);
+  document.getElementById("p3-sum").textContent = p3Sum.toFixed(2);
+  document.getElementById("b27-sum").textContent = b27Sum.toFixed(2);
+  document.getElementById("total-count").textContent = records.length;
+  document.getElementById("b27-floor").textContent = b27.length > 0 ? b27[b27.length - 1].rating.toFixed(4) : "0.0000";
+
+  document.getElementById("p3-count-badge").textContent = `${p3.length} / 3`;
+  document.getElementById("b27-count-badge").textContent = `${b27.length} / 27`;
+  document.getElementById("overflow-count-badge").textContent = `${overflow.length} 首`;
+
+  const p3Grid = document.getElementById("p3-grid");
+  p3Grid.innerHTML = "";
+  for (let i = 0; i < 3; i++) p3Grid.appendChild(createCard(p3[i], `P${i + 1}`, true));
+
+  const b27Grid = document.getElementById("b27-grid");
+  b27Grid.innerHTML = "";
+  for (let i = 0; i < 27; i++) b27Grid.appendChild(createCard(b27[i], `#${i + 1}`, false));
+
+  const overflowGrid = document.getElementById("overflow-grid");
+  overflowGrid.innerHTML = "";
+  if (overflow.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "chart-card empty";
+    empty.style.gridColumn = "1 / -1";
+    empty.textContent = "目前無溢出曲目（當紀錄超過 27 首時，第 28 名起會自動顯示於此）";
+    overflowGrid.appendChild(empty);
+  } else {
+    overflow.forEach((item, idx) => overflowGrid.appendChild(createCard(item, `#${28 + idx}`, false)));
+  }
+
+  if (b30Panel.classList.contains("open")) {
+    generateB30Image(false);
+  }
+}
+
+function createCard(item, rankLabel, isP3) {
+  const card = document.createElement("div");
+  if (!item) {
+    card.className = "chart-card empty";
+    card.textContent = `${rankLabel} 暫無分數`;
+    return card;
+  }
+
+  const candidates = getCandidateJacketUrls(item.song);
+  const diffColor = DIFF_COLORS[item.diff] || "#64748b";
+  card.className = `chart-card ${isP3 ? "p3-card" : ""}`;
+
+  card.innerHTML = `
+    <div class="card-thumb" title="點擊為《${escapeHtml(item.song)}》自訂／覆蓋曲繪" style="background:linear-gradient(135deg, ${diffColor}44, #0f172a);">
+      <span>無曲繪<br>點此補傳</span>
+    </div>
+    <div class="card-content">
+      <div class="card-top">
+        <span class="rank-num">${rankLabel}</span>
+        <span class="diff-pill diff-${item.diff}">${item.diff}</span>
+        <span class="song-name" title="${escapeHtml(item.song)}">${escapeHtml(item.song)}</span>
+      </div>
+      <div class="card-bottom">
+        <span>定數 ${item.constant.toFixed(1)} ｜ ACC ${item.acc.toFixed(2)}%</span>
+        <span class="rating-val">${item.rating.toFixed(4)}</span>
+      </div>
+    </div>
+    <div class="card-btns">
+      <button type="button" class="icon-btn art-btn" title="手動上傳／覆蓋此曲曲繪">🖼️</button>
+      <button type="button" class="icon-btn del" title="清除此筆紀錄">✕</button>
+    </div>
+  `;
+
+  const thumbBox = card.querySelector(".card-thumb");
+  if (candidates.length > 0) {
+    const imgEl = document.createElement("img");
+    imgEl.alt = item.song;
+    let tryIdx = 0;
+    const tryNext = () => {
+      if (tryIdx >= candidates.length) {
+        thumbBox.innerHTML = `<span>無曲繪<br>點此補傳</span>`;
+        return;
+      }
+      const c = candidates[tryIdx++];
+      if (c.isRemote) imgEl.crossOrigin = "anonymous";
+      imgEl.src = c.src;
+    };
+    imgEl.onload = () => {
+      thumbBox.innerHTML = "";
+      thumbBox.appendChild(imgEl);
+      remoteImgCache.set(item.song, imgEl);
+    };
+    imgEl.onerror = tryNext;
+    tryNext();
+  }
+
+  const openArtPicker = () => {
+    pendingSingleArtSong = item.song;
+    singleArtInput.click();
+  };
+  thumbBox.addEventListener("click", openArtPicker);
+  card.querySelector(".art-btn").addEventListener("click", openArtPicker);
+  card.querySelector(".del").addEventListener("click", () => deleteRecord(item.id));
+  return card;
+}
+
+// 單曲手動補傳／覆蓋曲繪
+function compressImageFile(file, maxW = 480, maxH = 280, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const ratio = Math.min(maxW / iw, maxH / ih, 1);
+        const w = Math.max(1, Math.round(iw * ratio));
+        const h = Math.max(1, Math.round(ih * ratio));
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL("image/jpeg", quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+singleArtInput.addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file || !pendingSingleArtSong) return;
+  try {
+    const dataUrl = await compressImageFile(file);
+    jacketMap[pendingSingleArtSong] = dataUrl;
+    remoteImgCache.delete(pendingSingleArtSong);
+    if (saveJackets()) {
+      renderAll();
+      showToast(`已為《${pendingSingleArtSong}》套用手動曲繪！`);
+    }
+  } catch (err) {
+    showToast("無法讀取該圖片檔案。", true);
+  }
+  pendingSingleArtSong = null;
+  e.target.value = "";
+});
+
+// --------------------------------------------------
+// B30 高畫質斜切深色版繪製引擎 (HTML5 Canvas)
+// --------------------------------------------------
+function parallelogramPath(ctx, x, y, w, h, slant) {
+  ctx.beginPath();
+  ctx.moveTo(x + slant, y);
+  ctx.lineTo(x + w, y);
+  ctx.lineTo(x + w - slant, y + h);
+  ctx.lineTo(x, y + h);
+  ctx.closePath();
+}
+
+function drawImageCover(ctx, img, x, y, w, h) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+
+  const imgRatio = iw / ih;
+  const boxRatio = w / h;
+  let sx = 0, sy = 0, sw = iw, sh = ih;
+  if (imgRatio > boxRatio) {
+    sw = ih * boxRatio;
+    sx = (iw - sw) / 2;
+  } else {
+    sh = iw / boxRatio;
+    sy = (ih - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+function drawTruncatedText(ctx, text, x, y, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) {
+    ctx.fillText(text, x, y);
+    return;
+  }
+  let truncated = text;
+  while (truncated.length > 0 && ctx.measureText(truncated + "…").width > maxWidth) {
+    truncated = truncated.slice(0, -1);
+  }
+  ctx.fillText(truncated + "…", x, y);
+}
+
+function loadSingleImage(src, isRemote, timeoutMs = 5500) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (isRemote) img.crossOrigin = "anonymous";
+    let done = false;
+    const finish = (res) => { if (!done) { done = true; resolve(res); } };
+    const timer = setTimeout(() => finish(null), timeoutMs);
+    img.onload = () => { clearTimeout(timer); finish(img); };
+    img.onerror = () => { clearTimeout(timer); finish(null); };
+    img.src = src;
+  });
+}
+
+async function loadBestJacketForSong(songName) {
+  if (jacketMap[songName]) {
+    return await loadSingleImage(jacketMap[songName], false, 3000);
+  }
+  const cached = remoteImgCache.get(songName);
+  if (cached && cached.complete && cached.naturalWidth > 0) {
+    return cached;
+  }
+  const candidates = getCandidateJacketUrls(songName);
+  for (const c of candidates) {
+    const img = await loadSingleImage(c.src, c.isRemote, 5500);
+    if (img) {
+      remoteImgCache.set(songName, img);
+      return img;
+    }
+  }
+  return null;
+}
+
+function drawDefaultCover(ctx, x, y, w, h, item) {
+  const color = DIFF_COLORS[item.diff] || "#38bdf8";
+  const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+  grad.addColorStop(0, "#1e293b");
+  grad.addColorStop(1, color + "66");
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, y, w, h);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
+  ctx.lineWidth = 10;
+  for (let i = -h; i < w + h; i += 28) {
+    ctx.beginPath();
+    ctx.moveTo(x + i, y);
+    ctx.lineTo(x + i - h * 0.5, y + h);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  const initial = (item.song.trim()[0] || "P").toUpperCase();
+  ctx.fillStyle = "rgba(255,255,255,0.24)";
+  ctx.font = "800 50px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(initial, x + w / 2, y + h / 2 - 2);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+}
+
+function drawSlantedRankTag(ctx, x, y, slant, cardH, rankLabel, isP3) {
+  const tagH = 22;
+  const tagW = 48;
+  const tagSlant = tagH * (slant / cardH);
+  const tx = x + slant - 8;
+  const ty = y - 4;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.45)";
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
+  parallelogramPath(ctx, tx, ty, tagW, tagH, tagSlant);
+  ctx.fillStyle = isP3 ? "#fbbf24" : "#f1f5f9";
+  ctx.fill();
+  ctx.restore();
+
+  const centerX = tx + tagSlant * 0.5 + (tagW - tagSlant) / 2;
+  ctx.save();
+  ctx.fillStyle = isP3 ? "#1c1917" : "#0f172a";
+  ctx.font = "800 13px monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(rankLabel, centerX, ty + tagH / 2 + 0.5);
+  ctx.restore();
+}
+
+function drawB30SlantedCard(ctx, x, y, w, h, slant, item, rankLabel, isP3, loadedImg) {
+  ctx.save();
+
+  // 空位（暫無分數）
+  if (!item) {
+    parallelogramPath(ctx, x, y, w, h, slant);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
+    ctx.fill();
+    ctx.setLineDash([7, 6]);
+    ctx.strokeStyle = isP3 ? "rgba(251, 191, 36, 0.42)" : "rgba(100, 116, 139, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = isP3 ? "rgba(251, 191, 36, 0.65)" : "#64748b";
+    ctx.font = "700 19px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("暫無分數", x + w / 2, y + h / 2 + 1);
+    ctx.restore();
+
+    drawSlantedRankTag(ctx, x, y, slant, h, rankLabel, isP3);
+    return;
+  }
+
+  // 卡片底層陰影
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.52)";
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 4;
+  parallelogramPath(ctx, x, y, w, h, slant);
+  ctx.fillStyle = isP3 ? "#1e2438" : "#141e33";
+  ctx.fill();
+  ctx.restore();
+
+  const artW = 196;
+  const infoW = w - slant - artW;
+  const isPhi = Math.abs(item.acc - 100) < 0.0001;
+
+  // 裁切至整張平行四邊形卡片內
+  ctx.save();
+  parallelogramPath(ctx, x, y, w, h, slant);
+  ctx.clip();
+
+  // 右側資訊底圖（低透明度模糊氛圍曲繪）
+  ctx.fillStyle = isP3 ? "#1b2236" : "#111a2e";
+  ctx.fillRect(x, y, w, h);
+  if (loadedImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.14;
+    drawImageCover(ctx, loadedImg, x + artW, y, infoW + slant, h);
+    ctx.restore();
+  }
+
+  // 左側斜切曲繪
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x + slant, y);
+  ctx.lineTo(x + slant + artW, y);
+  ctx.lineTo(x + artW, y + h);
+  ctx.lineTo(x, y + h);
+  ctx.closePath();
+  ctx.clip();
+  if (loadedImg) {
+    drawImageCover(ctx, loadedImg, x, y, artW + slant, h);
+  } else {
+    drawDefaultCover(ctx, x, y, artW + slant, h, item);
+  }
+  ctx.restore();
+
+  // 曲繪與資訊欄之間的斜切亮線
+  ctx.strokeStyle = isP3 ? "rgba(251, 191, 36, 0.6)" : "rgba(226, 232, 240, 0.25)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + slant + artW, y);
+  ctx.lineTo(x + artW, y + h);
+  ctx.stroke();
+
+  // 沿斜邊對齊右側文字座標輔助函數
+  const infoLeftAt = (dy) => x + artW + slant * (1 - dy / h);
+  const infoCenterAt = (dy) => infoLeftAt(dy) + infoW / 2;
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  // 1. 曲名
+  const titleY = y + 22;
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "700 16px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+  drawTruncatedText(ctx, item.song, infoCenterAt(22), titleY, infoW - 22);
+
+  // 分隔線 1
+  ctx.strokeStyle = "rgba(241, 245, 249, 0.24)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(infoLeftAt(35) + 14, y + 35);
+  ctx.lineTo(infoLeftAt(35) + infoW - 14, y + 35);
+  ctx.stroke();
+
+  // 2. 主數值：ACC %（不顯示 V/S/A 等任何評級）
+  ctx.fillStyle = isPhi ? "#fbbf24" : "#ffffff";
+  ctx.font = "800 30px monospace";
+  ctx.fillText(`${item.acc.toFixed(2)}%`, infoCenterAt(61), y + 61);
+
+  // 分隔線 2
+  ctx.strokeStyle = "rgba(241, 245, 249, 0.16)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(infoLeftAt(82) + 20, y + 82);
+  ctx.lineTo(infoLeftAt(82) + infoW - 20, y + 82);
+  ctx.stroke();
+
+  // 3. 精確 4 位小數單曲 Rating
+  ctx.fillStyle = isP3 ? "#fbbf24" : "#38bdf8";
+  ctx.font = "700 14px monospace";
+  ctx.fillText(`Rating ${item.rating.toFixed(4)}`, infoCenterAt(95), y + 95);
+
+  ctx.restore();
+
+  // 外框描邊
+  parallelogramPath(ctx, x, y, w, h, slant);
+  ctx.strokeStyle = isP3 ? "rgba(251, 191, 36, 0.72)" : "rgba(148, 163, 184, 0.32)";
+  ctx.lineWidth = isP3 ? 2 : 1.2;
+  ctx.stroke();
+
+  ctx.restore();
+
+  // 左上角排名標籤
+  drawSlantedRankTag(ctx, x, y, slant, h, rankLabel, isP3);
+
+  // 左下角難度／定數／Rating 色塊
+  const badgeH = 38;
+  const badgeW = 92;
+  const badgeSlant = badgeH * (slant / h);
+  const bx = x - 6;
+  const by = y + h - badgeH + 3;
+  const diffColor = DIFF_COLORS[item.diff] || "#64748b";
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.48)";
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 2;
+  parallelogramPath(ctx, bx, by, badgeW, badgeH, badgeSlant);
+  ctx.fillStyle = diffColor;
+  ctx.fill();
+  ctx.restore();
+
+  const bTextColor = item.diff === "EZ" ? "#022c22" : "#ffffff";
+  const bCenterAt = (dy) => bx + badgeSlant * (1 - dy / badgeH) + (badgeW - badgeSlant) / 2;
+
+  ctx.save();
+  ctx.fillStyle = bTextColor;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const diffLabel = `${item.diff} ${item.constant.toFixed(1)}`;
+  ctx.font = item.diff === "CUSTOM" ? "800 11px monospace" : "800 13px monospace";
+  ctx.fillText(diffLabel, bCenterAt(13), by + 13);
+  ctx.font = "800 13px monospace";
+  ctx.fillText(item.rating.toFixed(2), bCenterAt(27), by + 27);
+  ctx.restore();
+}
+
+function drawOverflowDivider(ctx, startX, endX, centerY) {
+  const label = "OVER FLOW";
+  ctx.save();
+  ctx.font = "italic 800 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const tw = ctx.measureText(label).width;
+  const gap = 30;
+  const leftEnd = (startX + endX) / 2 - tw / 2 - gap;
+  const rightStart = (startX + endX) / 2 + tw / 2 + gap;
+
+  const lg = ctx.createLinearGradient(startX, centerY, leftEnd, centerY);
+  lg.addColorStop(0, "rgba(241, 245, 249, 0.1)");
+  lg.addColorStop(1, "rgba(241, 245, 249, 0.85)");
+  ctx.fillStyle = lg;
+  ctx.fillRect(startX, centerY - 2, leftEnd - startX, 4);
+
+  const rg = ctx.createLinearGradient(rightStart, centerY, endX, centerY);
+  rg.addColorStop(0, "rgba(241, 245, 249, 0.85)");
+  rg.addColorStop(1, "rgba(241, 245, 249, 0.1)");
+  ctx.fillStyle = rg;
+  ctx.fillRect(rightStart, centerY - 2, endX - rightStart, 4);
+
+  ctx.fillStyle = "#f1f5f9";
+  ctx.fillText(label, (startX + endX) / 2, centerY + 1);
+  ctx.restore();
+}
+
+async function generateB30Image(showFeedback = true) {
+  b30Status.style.display = "block";
+  b30Status.textContent = "正在從線上曲繪庫抓取曲繪並繪製 B30...";
+
+  if (!remoteReady && !(prefs.artUrlTemplate || "").trim()) {
+    await initRemoteJacketIndex(false);
+  }
+
+  const { p3, b27, overflow, exactRks } = getB30Data();
+  const MAX_OVERFLOW_CARDS = 60;
+  const overflowForImg = overflow.slice(0, MAX_OVERFLOW_CARDS);
+  const hiddenOverflowCount = Math.max(0, overflow.length - MAX_OVERFLOW_CARDS);
+
+  const neededSongs = Array.from(new Set([...p3, ...b27, ...overflowForImg].map(item => item.song)));
+
+  const loadedImages = {};
+  let finished = 0;
+  await Promise.all(neededSongs.map(async (song) => {
+    loadedImages[song] = await loadBestJacketForSong(song);
+    finished++;
+    b30Status.textContent = `正在載入線上曲繪 (${finished} / ${neededSongs.length})...`;
+  }));
+
+  // 網格幾何計算（平行四邊形等距排列）
+  const W = 1440;
+  const cardW = 446;
+  const cardH = 108;
+  const slant = 20;
+  const visualGap = 22;
+  const stepX = cardW - slant + visualGap; // 448
+  const gridTotalW = 2 * stepX + cardW;    // 1342
+  const startX = (W - gridTotalW) / 2;     // 49
+  const endX = startX + gridTotalW;
+  const gapY = 18;
+
+  const headerY = 30;
+  const headerH = 92;
+  const p3Y = headerY + headerH + 34;
+  const b27Y = p3Y + cardH + 24;
+  const b27Rows = 9;
+  const b27Bottom = b27Y + b27Rows * cardH + (b27Rows - 1) * gapY;
+
+  const overflowDividerCenterY = b27Bottom + 38;
+  const overflowY = overflowDividerCenterY + 34;
+  const overflowRows = overflowForImg.length === 0 ? 1 : Math.ceil(overflowForImg.length / 3);
+  const overflowBottom = overflowY + overflowRows * cardH + Math.max(0, overflowRows - 1) * gapY;
+  const extraNoteH = hiddenOverflowCount > 0 ? 36 : 0;
+  const H = overflowBottom + 40 + extraNoteH;
+
+  const canvas = document.getElementById("b30-canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  // 維持原本的黑色背景與斜紋
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, "#070c18");
+  bgGrad.addColorStop(0.5, "#0d1629");
+  bgGrad.addColorStop(1, "#090e1c");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.04)";
+  ctx.lineWidth = 2;
+  for (let i = -H; i < W + H; i += 64) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i - 260, H);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 頂部斜切橫幅：僅保留 RKS 與 玩家名稱
+  const headerSlant = 18;
+  const rksSegW = 250;
+  const nameSegW = 630;
+  const bannerTotalW = rksSegW + nameSegW - headerSlant;
+  const bannerX = (W - bannerTotalW) / 2;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.5)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+  parallelogramPath(ctx, bannerX, headerY, bannerTotalW, headerH, headerSlant);
+  ctx.fillStyle = "#111b30";
+  ctx.fill();
+  ctx.restore();
+
+  // 左半 RKS 深色斜切區
+  ctx.save();
+  parallelogramPath(ctx, bannerX, headerY, rksSegW, headerH, headerSlant);
+  const rksGrad = ctx.createLinearGradient(bannerX, headerY, bannerX + rksSegW, headerY + headerH);
+  rksGrad.addColorStop(0, "#1c2848");
+  rksGrad.addColorStop(1, "#0b1224");
+  ctx.fillStyle = rksGrad;
+  ctx.fill();
+  ctx.restore();
+
+  // 左側金色裝飾斜邊與中線
+  ctx.save();
+  ctx.strokeStyle = "#fbbf24";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(bannerX + headerSlant, headerY);
+  ctx.lineTo(bannerX, headerY + headerH);
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(bannerX + rksSegW, headerY);
+  ctx.lineTo(bannerX + rksSegW - headerSlant, headerY + headerH);
+  ctx.stroke();
+  ctx.restore();
+
+  // 整條橫幅外框
+  parallelogramPath(ctx, bannerX, headerY, bannerTotalW, headerH, headerSlant);
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // RKS 數值
+  const rksCenterX = bannerX + rksSegW / 2;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#fbbf24";
+  ctx.font = "800 13px monospace";
+  ctx.fillText("RKS", rksCenterX + 4, headerY + 25);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 40px monospace";
+  ctx.fillText(exactRks.toFixed(4), rksCenterX - 2, headerY + 62);
+
+  // 玩家名稱
+  const playerName = (prefs.playerName || "Phigros Player").trim() || "Phigros Player";
+  const nameAreaCenterX = bannerX + rksSegW - headerSlant / 2 + (nameSegW - headerSlant) / 2;
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "800 38px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+  drawTruncatedText(ctx, playerName, nameAreaCenterX, headerY + headerH / 2 + 1, nameSegW - 76);
+
+  // P3 區（第 1 排 3 張）
+  for (let i = 0; i < 3; i++) {
+    const cx = startX + i * stepX;
+    const item = p3[i];
+    drawB30SlantedCard(ctx, cx, p3Y, cardW, cardH, slant, item, `P${i + 1}`, true, item ? loadedImages[item.song] : null);
+  }
+
+  // B27 區（9 排 × 3 張）
+  for (let i = 0; i < 27; i++) {
+    const row = Math.floor(i / 3);
+    const col = i % 3;
+    const cx = startX + col * stepX;
+    const cy = b27Y + row * (cardH + gapY);
+    const item = b27[i];
+    drawB30SlantedCard(ctx, cx, cy, cardW, cardH, slant, item, `#${i + 1}`, false, item ? loadedImages[item.song] : null);
+  }
+
+  // OVER FLOW 分隔線
+  drawOverflowDivider(ctx, startX, endX, overflowDividerCenterY);
+
+  // OVER FLOW 卡片區
+  if (overflowForImg.length === 0) {
+    for (let i = 0; i < 3; i++) {
+      const cx = startX + i * stepX;
+      drawB30SlantedCard(ctx, cx, overflowY, cardW, cardH, slant, null, `#${28 + i}`, false, null);
+    }
+  } else {
+    for (let i = 0; i < overflowForImg.length; i++) {
+      const row = Math.floor(i / 3);
+      const col = i % 3;
+      const cx = startX + col * stepX;
+      const cy = overflowY + row * (cardH + gapY);
+      const item = overflowForImg[i];
+      drawB30SlantedCard(ctx, cx, cy, cardW, cardH, slant, item, `#${28 + i}`, false, loadedImages[item.song]);
+    }
+  }
+
+  if (hiddenOverflowCount > 0) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`尚有 ${hiddenOverflowCount} 首溢出曲目未展開顯示`, W / 2, overflowBottom + 34);
+  }
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+
+  try {
+    lastB30DataUrl = canvas.toDataURL("image/png");
+    b30PreviewImg.src = lastB30DataUrl;
+    b30Status.style.display = "none";
+    const loadedCount = Object.values(loadedImages).filter(Boolean).length;
+    if (showFeedback) {
+      showToast(`B30 成績圖已生成！（成功載入 ${loadedCount}/${neededSongs.length} 首曲繪）`);
+    }
+  } catch (err) {
+    b30Status.textContent = "自訂圖床未開放 CORS 導致無法匯出圖片，請清空網址欄以切回預設開源曲繪庫。";
+    showToast("自訂圖床阻擋跨網域匯出 (CORS)，請留空改回預設曲繪庫。", true);
+  }
+}
+
+// B30 面板控制事件
+document.getElementById("open-b30-btn").addEventListener("click", () => {
+  closeDrawer();
+  b30Panel.classList.toggle("open");
+  if (b30Panel.classList.contains("open")) generateB30Image(true);
+});
+
+document.getElementById("close-b30-btn").addEventListener("click", () => {
+  b30Panel.classList.remove("open");
+});
+
+document.getElementById("render-b30-btn").addEventListener("click", () => {
+  prefs.playerName = playerNameInput.value;
+  prefs.artUrlTemplate = artUrlTemplateInput.value.trim();
+  savePrefs();
+  updateArtCountUI();
+  remoteImgCache.clear();
+  generateB30Image(true);
+});
+
+document.getElementById("reload-cdn-btn").addEventListener("click", () => {
+  remoteImgCache.clear();
+  initRemoteJacketIndex(true);
+});
+
+playerNameInput.addEventListener("change", () => {
+  prefs.playerName = playerNameInput.value;
+  savePrefs();
+});
+
+artUrlTemplateInput.addEventListener("change", () => {
+  prefs.artUrlTemplate = artUrlTemplateInput.value.trim();
+  savePrefs();
+  updateArtCountUI();
+  remoteImgCache.clear();
+  renderAll();
+});
+
+document.getElementById("download-b30-btn").addEventListener("click", () => {
+  if (!lastB30DataUrl) return showToast("請先生成 B30 圖片！", true);
+  const a = document.createElement("a");
+  a.href = lastB30DataUrl;
+  a.download = `Phigros_B30_${new Date().toISOString().slice(0, 10)}.png`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast("已觸發下載（若無反應請直接右鍵／長按圖片另存）");
+});
+
+const clearArtBtn = document.getElementById("clear-art-btn");
+let clearArtTimer = null;
+clearArtBtn.addEventListener("click", () => {
+  if (Object.keys(jacketMap).length === 0) return;
+  if (!clearArtBtn.classList.contains("confirming")) {
+    clearArtBtn.classList.add("confirming");
+    clearArtBtn.textContent = "確定清除？(再按一次)";
+    clearArtTimer = setTimeout(() => {
+      clearArtBtn.classList.remove("confirming");
+      clearArtBtn.textContent = "清除手動覆蓋曲繪";
+    }, 3500);
+  } else {
+    clearTimeout(clearArtTimer);
+    clearArtBtn.classList.remove("confirming");
+    clearArtBtn.textContent = "清除手動覆蓋曲繪";
+    jacketMap = {};
+    remoteImgCache.clear();
+    saveJackets();
+    renderAll();
+    showToast("已清除手動覆蓋曲繪，恢復線上自動載入");
+  }
+});
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+// JSON 匯出 / 匯入 / 清空紀錄
+document.getElementById("export-btn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `phigros_rks_backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("import-btn").addEventListener("click", () => {
+  document.getElementById("import-file").click();
+});
+
+document.getElementById("import-file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!Array.isArray(parsed)) throw new Error("格式錯誤");
+      records = parsed.map(item => ({
+        ...item,
+        rating: calcSingleRating(Number(item.constant), Number(item.acc))
+      }));
+      saveRecords();
+      renderAll();
+      showToast(`成功匯入 ${records.length} 筆紀錄！`);
+    } catch (err) {
+      showToast("JSON 檔案格式不正確，無法匯入。", true);
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+const clearAllBtn = document.getElementById("clear-all-btn");
+let clearConfirmTimer = null;
+clearAllBtn.addEventListener("click", () => {
+  if (records.length === 0) return;
+  if (!clearAllBtn.classList.contains("confirming")) {
+    clearAllBtn.classList.add("confirming");
+    clearAllBtn.textContent = "確定清空？(再按一次)";
+    clearConfirmTimer = setTimeout(() => {
+      clearAllBtn.classList.remove("confirming");
+      clearAllBtn.textContent = "清空全部紀錄";
+    }, 3500);
+  } else {
+    clearTimeout(clearConfirmTimer);
+    clearAllBtn.classList.remove("confirming");
+    clearAllBtn.textContent = "清空全部紀錄";
+    records = [];
+    saveRecords();
+    renderAll();
+    showToast("已清空全部紀錄");
+  }
+});
+
+// 初始化
+loadAllState();
+playerNameInput.value = prefs.playerName || "Phigros Player";
+artUrlTemplateInput.value = prefs.artUrlTemplate || "";
+updateArtCountUI();
+renderAll();
+initRemoteJacketIndex(false);
+</script>
+</body>
+</html>
